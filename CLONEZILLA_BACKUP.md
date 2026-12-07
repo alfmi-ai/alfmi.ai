@@ -3,6 +3,10 @@
 Personal runbook for verified disk imaging and cloning using Clonezilla Live,
 tested with `clonezilla-live-3.3.3-37-amd64.iso` on Debian 13 (XFCE, host `x1`).
 
+
+- **Clonezilla backup walkthrough (original discussion)**: <https://lumo.proton.me/u/13/c/56fa9bdd-699e-4a2e-a9e7-a394e81202d1> — Proton Lumo conversation link; it only opens in a browser signed in to a Proton account with access to that conversation and cannot be fetched as a public page.
+- **Kat Server Backups Folder (Proton Drive)**: <https://drive.proton.me/u/13/dT4nhvauNfp4II2IMUkNkEYoXMFoAnILhfqfDiWnIxU5VcW_OwNeEs8jRX5dfOaY7G4m6YwIm9FqDBDd1KWgPw==/folder/Dr3wAdoj7D1wo9FFW7ss98y3mD3Xp0CYjGPMd1W_wr1Nvfy19M0x6aTbNP__uUvb-R0VK89RlxGKzj9amMW2Mw==?r=/dT4nhvauNfp4II2IMUkNkEYoXMFoAnILhfqfDiWnIxU5VcW_OwNeEs8jRX5dfOaY7G4m6YwIm9FqDBDd1KWgPw==/folder/RA7IXt2QPjwoeu4ZbANOQw5DIQES0hydtgq3Qtb3ZIuDqlRwoYY1rW_GYiLcUuH-O89gjNb6oVR6c7MlPVd0Kg==> — Proton Drive folder holding the Kat Server backups. Direct folder link; requires a browser signed in to a Proton account with access to the folder and cannot be fetched as a public page.
+
 ---
 
 ## 1. Download & Verify the Clonezilla ISO
