@@ -104,14 +104,15 @@ The following Qwen CLI version has been exercised with the hosted KAT endpoint:
 | --- | --- | --- | --- |
 | `0.8.1` | KAT Coder V2.5 | ✅ Working | Confirmed from a launch reporting `qwen -v: 0.8.1`; no compatibility issues observed. |
 
+This KAT version is supported for self-hosting on a GPU.
+
 This table records tested combinations rather than declaring other Qwen CLI
 versions incompatible. See the [AlfeCode Qwen setup notes](AlfeCode/README.md#qwen-cli-compatibility)
 for the runtime configuration.
 
-### Self-hosted and open model path
+### Alternative model
 
-- **Supported open path:** **Qwen3-Coder-30B-A3B**
-- Secondary path (capacity-limited)
+ **Qwen3-Coder-30B-A3B**
 
 ### Server architecture
 
