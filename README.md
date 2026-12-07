@@ -54,6 +54,8 @@ The full source code is available under the MIT License (see [`LICENSE`](LICENSE
 - **Aurora (chat workspace UI / services)**
   - Current run notes: [`RUNNING.md`](RUNNING.md)
   - Service-level notes: [`Aurora/README.md`](Aurora/README.md) and [`Aurora/.env.example`](Aurora/.env.example)
+- **ProjectView (project management)**
+  - https://github.com/alfmi-ai/ProjectView 
 - **LLM routing / proxy configuration**
   - LiteLLM notes: [`litellm/readme.md`](litellm/readme.md)
   - Model config example: [`litellm/litellm-config.yaml`](litellm/litellm-config.yaml)
