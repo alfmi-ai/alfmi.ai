@@ -121,11 +121,6 @@ The back-end working-environment server, to start, hosts the users working envir
 
 The AI agent that runs on user code is ran unpriveledged, and sandboxed, isolating operations to read/write on the users files only, and git operations. Preventing any code execution or directory escape.
 
-### Privacy and security
-
-Alfmi.ai is built with a focus on privacy and security. User data sent in chats/LLM prompts is encrypted on disk/in database using a zero-access-style approach, so the data is not accessible by Alfmi.ai when it is not actively in use by Alfmi.ai services. User git working directories are encrypted the same way whenever the AI agent is not actively working in a user’s directory (This allows user code to remain as private as possible, if the user uses an external git integration like GitHub instead of the Alfmi.ai git host.). Redaction controls are applied to reduce accidental exposure in logs and operational telemetry.
-
-
 ### 🛡️ Decentralized Infrastructure & Security Posture / IPFS frontend and backend root behavior
 
 This project utilizes static IPFS frontends for improved security: frontend releases are immutable, content-addressed, and independently verifiable by CID through compatible gateways when providers retain a copy. The following security and compliance controls mitigate potential risks associated with peer-to-peer network participation.
