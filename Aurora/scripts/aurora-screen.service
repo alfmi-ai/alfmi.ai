@@ -1,0 +1,15 @@
+[Unit]
+Description=Aurora in screen session "aurora"
+
+[Service]
+Type=forking
+ExecStart=%h/.local/bin/aurora-screen.sh
+ExecStop=-/usr/bin/screen -S aurora -X quit
+RemainAfterExit=yes
+TimeoutStartSec=60
+# Do not tear down the detached screen session with the service cgroup;
+# ExecStop shuts it down explicitly.
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

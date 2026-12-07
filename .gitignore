@@ -1,0 +1,31 @@
+*.sqlite-journal
+*.swp
+*.bak
+*.orig
+*.tmp
+.idea/*
+.patchfiles_ignore/*
+TaskQueue/.env
+*.env
+!PrintifyPriceUpdater/sample.env
+!PrintifyWeb/sample.env
+!GitServer/sample.env
+!litellm/sample.env
+!litellm/.env.example
+!PriceScript/sample.env
+printifyQueue.json
+
+# Ignore global node modules
+node_modules/
+ 
+mosaic/
+jobsHistory.json
+
+PrintifyPriceUpdater/.patchfiles_ignore/
+
+
+# package lock files are intentionally tracked
+
+PrintifyPriceUpdater/skus.db
+PrintifyWeb/.cache/
+#package-lock.json

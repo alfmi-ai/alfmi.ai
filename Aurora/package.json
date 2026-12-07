@@ -1,0 +1,38 @@
+{
+  "name": "task-queue",
+  "version": "0.1.2",
+  "description": "Simple queue that tracks GitHub tasks for Alfe AI (persisted to AWS RDS)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "web": "node src/bootstrapSecretsManager.js",
+    "local": "bash run-local.sh",
+    "lint": "echo \"(no linter configured)\"",
+    "export:ipfs": "node scripts/export-ipfs.js",
+    "publish:ipfs:kubo": "bash scripts/publish-ipfs-kubo.sh",
+    "publish:ipfs": "bash scripts/publish-ipfs-kubo.sh",
+    "init:ipfs:kubo": "bash scripts/init-ipfs-kubo.sh",
+    "init:ipfs": "bash scripts/init-ipfs-kubo.sh"
+  },
+  "author": "Lochner Technology and Commerce, LLC, dba Alfmi.ai",
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.778.0",
+    "@octokit/rest": "^20.1.0",
+    "amazon-sp-api": "^1.0.0",
+    "axios": "^1.9.0",
+    "better-sqlite3": "^9.4.0",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "form-data": "^4.0.0",
+    "jimp": "^0.22.10",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.7.1",
+    "pg": "^8.11.3",
+    "speakeasy": "^2.0.0",
+    "tiktoken": "^1.0.4"
+  }
+}

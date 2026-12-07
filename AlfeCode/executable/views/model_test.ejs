@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model test | Alfmi.ai</title>
+  <link rel="icon" href="/alfe_favicon.ico">
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #080b14; color: #e5e7eb; }
+    main { width: min(680px, calc(100% - 40px)); padding: 32px; border: 1px solid #263044; border-radius: 18px; background: #101624; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+    h1 { margin-top: 0; }
+    .label { color: #94a3b8; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+    code, pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .panel { margin-top: 18px; padding: 16px; border-radius: 12px; background: #080d19; border: 1px solid #202b3e; }
+    #status { display: flex; align-items: center; gap: 10px; color: #cbd5e1; }
+    #status::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; }
+    #status.success::before { background: #22c55e; }
+    #status.error::before { background: #ef4444; }
+    .actions { margin-top: 22px; display: flex; gap: 12px; }
+    button, a { padding: 10px 16px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; text-decoration: none; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Model connection test</h1>
+    <p class="label">Selected model</p>
+    <code id="model"><%= model %></code>
+    <div class="panel">
+      <div id="status" role="status" aria-live="polite">Sending a simple query…</div>
+      <div id="result" hidden>
+        <p class="label">Query</p><pre id="query"></pre>
+        <p class="label">Response</p><pre id="reply"></pre>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="retry" type="button">Test again</button>
+      <a href="/agent">Back to Agent</a>
+    </div>
+  </main>
+  <script>
+    const model = <%- JSON.stringify(model) %>;
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    const runTest = async () => {
+      status.className = '';
+      status.textContent = 'Sending a simple query…';
+      result.hidden = true;
+      try {
+        const response = await fetch('/agent/model-test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model }),
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+        document.getElementById('query').textContent = payload.query;
+        document.getElementById('reply').textContent = payload.reply;
+        result.hidden = false;
+        status.className = 'success';
+        status.textContent = 'The model responded successfully.';
+      } catch (error) {
+        status.className = 'error';
+        status.textContent = error.message || 'The model test failed.';
+      }
+    };
+    document.getElementById('retry').addEventListener('click', runTest);
+    runTest();
+  </script>
+</body>
+</html>

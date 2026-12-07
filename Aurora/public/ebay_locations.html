@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBay Inventory Locations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .locations-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+    .locations-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .locations-actions { display: flex; align-items: center; gap: .75rem; }
+    .locations-status { min-height: 1.5rem; margin: 1rem 0; }
+    .locations-status.error { color: #c33; }
+    .locations-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); }
+    .locations-table th, .locations-table td { padding: .75rem; border: 1px solid var(--surface-border, #ccc); text-align: left; vertical-align: top; }
+    .locations-table th { white-space: nowrap; }
+    .locations-table td { overflow-wrap: anywhere; }
+    .empty-state { padding: 2rem; border: 1px solid var(--surface-border, #ccc); border-radius: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="locations-page">
+    <header class="locations-header">
+      <div>
+        <a href="/ebay/utilities">&larr; Back to eBay Utilities</a>
+        <h1>eBay Inventory Locations</h1>
+      </div>
+      <div class="locations-actions">
+        <span id="locationCount" aria-live="polite"></span>
+        <button id="refreshLocations" type="button">Refresh</button>
+      </div>
+    </header>
+    <p id="locationsStatus" class="locations-status" role="status" aria-live="polite"></p>
+    <div id="locationsContent"></div>
+  </main>
+  <script src="/session.js"></script>
+  <script>
+    const content = document.getElementById('locationsContent');
+    const status = document.getElementById('locationsStatus');
+    const count = document.getElementById('locationCount');
+    const refresh = document.getElementById('refreshLocations');
+
+    function valueAt(location, path, fallback = '—') {
+      const value = path.split('.').reduce((current, key) => current && current[key], location);
+      return value === undefined || value === null || value === '' ? fallback : String(value);
+    }
+
+    function addressFor(location) {
+      const address = location.location?.address || {};
+      return [address.addressLine1, address.addressLine2, address.city, address.stateOrProvince, address.postalCode, address.country]
+        .filter(Boolean)
+        .join(', ') || '—';
+    }
+
+    function appendCell(row, text) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      row.appendChild(cell);
+    }
+
+    function renderLocations(locations) {
+      content.replaceChildren();
+      count.textContent = `${locations.length} location${locations.length === 1 ? '' : 's'}`;
+      if (!locations.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = 'No eBay inventory locations were found.';
+        content.appendChild(empty);
+        return;
+      }
+
+      const table = document.createElement('table');
+      table.className = 'locations-table';
+      table.innerHTML = '<thead><tr><th>Merchant location key</th><th>Name</th><th>Status</th><th>Types</th><th>Address</th></tr></thead>';
+      const body = document.createElement('tbody');
+      for (const location of locations) {
+        const row = document.createElement('tr');
+        appendCell(row, valueAt(location, 'merchantLocationKey'));
+        appendCell(row, valueAt(location, 'name'));
+        appendCell(row, valueAt(location, 'merchantLocationStatus'));
+        appendCell(row, Array.isArray(location.locationTypes) ? location.locationTypes.join(', ') : valueAt(location, 'locationTypes'));
+        appendCell(row, addressFor(location));
+        body.appendChild(row);
+      }
+      table.appendChild(body);
+      content.appendChild(table);
+    }
+
+    async function loadLocations() {
+      refresh.disabled = true;
+      status.className = 'locations-status';
+      status.textContent = 'Loading eBay inventory locations…';
+      try {
+        const response = await fetch('/api/ebay/locations', { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        renderLocations(Array.isArray(payload.locations) ? payload.locations : []);
+        status.textContent = 'Locations loaded.';
+      } catch (error) {
+        content.replaceChildren();
+        count.textContent = '';
+        status.className = 'locations-status error';
+        status.textContent = `Unable to load locations: ${error.message}`;
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+
+    refresh.addEventListener('click', loadLocations);
+    loadLocations();
+  </script>
+</body>
+</html>

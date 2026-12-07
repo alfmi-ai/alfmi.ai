@@ -1,0 +1,109 @@
+model_list:
+  - model_name: qwen/qwen3-coder-30b-a3b-instruct
+    litellm_params:
+      model: openrouter/qwen/qwen3-coder-30b-a3b-instruct
+      api_base: https://openrouter.ai/api/v1
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      headers:
+        HTTP-Referer: "https://alfmi.ai"
+        X-Title: "Alfmi AI by Lochner Technology"
+    model_info:
+      # dollars per token
+      input_cost_per_token: 0.00000010
+      output_cost_per_token: 0.00000030
+
+  - model_name: kwaipilot/kat-coder-pro
+    litellm_params:
+      model: openrouter/kwaipilot/kat-coder-pro
+      api_base: https://openrouter.ai/api/v1
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      headers:
+        HTTP-Referer: "https://alfmi.ai"
+        X-Title: "Alfmi AI by Lochner Technology"
+    model_info:
+      # dollars per token
+      input_cost_per_token: 0.00000030
+      output_cost_per_token: 0.00000120
+
+  - model_name: kwaipilot/kat-coder-pro-v2
+    litellm_params:
+      model: openrouter/kwaipilot/kat-coder-pro-v2
+      api_base: https://openrouter.ai/api/v1
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      headers:
+        HTTP-Referer: "https://alfmi.ai"
+        X-Title: "Alfmi AI by Lochner Technology"
+    model_info:
+      # dollars per token
+      input_cost_per_token: 0.00000030
+      output_cost_per_token: 0.00000120
+
+  # Self-hosted KAT (llama-server behind Caddy TLS on the home server).
+  # KAT_BASE_URL and KAT_API_KEY come from .env. TLS needs DISABLE_AIOHTTP_TRANSPORT=True
+  # and SSL_CERT_FILE (or SSL_VERIFY=False as a temporary stopgap) set in .env, because
+  # per-model ssl_verify is not applied on the openai/ route. See readme.md.
+  - model_name: kwaipilot/kat-coder-pro-v2.5
+    litellm_params:
+      model: openai/kat-coder
+      api_base: "os.environ/KAT_BASE_URL"
+      api_key: "os.environ/KAT_API_KEY"
+      # A local llama-server on a large context can exceed the 30s global timeout.
+      timeout: 300
+      # llama-server rejects some optional OpenAI request fields; drop them.
+      drop_params: true
+      headers:
+        HTTP-Referer: "https://alfmi.ai"
+        X-Title: "Alfmi AI by Lochner Technology"
+    model_info:
+      # dollars per token
+      input_cost_per_token: 0.000000207
+      output_cost_per_token: 0.000000828
+
+  - model_name: qwen/qwen3-coder-plus
+    litellm_params:
+      model: openrouter/qwen/qwen3-coder-plus
+      api_base: https://openrouter.ai/api/v1
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      headers:
+        HTTP-Referer: "https://alfmi.ai"
+        X-Title: "Alfmi AI by Lochner Technology"
+    model_info:
+      # dollars per token
+      input_cost_per_token: 0.00000180
+      output_cost_per_token: 0.00000900
+
+#  - model_name: qwen/qwen3-coder-next
+#    litellm_params:
+#      model: openrouter/qwen/qwen3-coder-next
+#      api_base: https://openrouter.ai/api/v1
+#      api_key: "os.environ/OPENROUTER_API_KEY_NEXT"
+#      headers:
+#        HTTP-Referer: "https://alfe.bot"
+#        X-Title: "Alfe AI"
+#    model_info:
+#      # dollars per token
+#      input_cost_per_token: 0.00000015
+#      output_cost_per_token: 0.00000080
+
+#  - model_name: glm-4.5-air-fallback
+#    litellm_params:
+#      model: openrouter/z-ai/glm-4.5-air
+#      api_base: https://openrouter.ai/api/v1
+#      api_key: "os.environ/OPENROUTER_API_KEY"
+#      headers:
+#        HTTP-Referer: "https://alfe.bot"
+#        X-Title: "Alfe AI"
+
+# global proxy settings (timeout etc.)
+litellm_settings:
+  request_timeout: 30
+
+# routing/reliability settings (retries + fallbacks)
+router_settings:
+  num_retries: 2
+#  fallbacks:
+#    - {"glm-4.5-air": ["glm-4.5-air-fallback"]}
+
+general_settings:
+  master_key: "os.environ/LITELLM_MASTER_KEY"
+  database_url: "os.environ/DATABASE_URL"

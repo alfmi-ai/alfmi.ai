@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBay Listing Titles</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .listings-page { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+    .listings-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+    .actions button { padding: .65rem 1rem; cursor: pointer; }
+    .status { min-height: 1.5rem; color: var(--text-muted, #666); }
+    .status.error { color: #c33; }
+    pre { max-height: 32rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; border: 1px solid var(--surface-border, #ccc); border-radius: 8px; background: #111827; color: #e5e7eb; }
+  </style>
+</head>
+<body>
+  <main class="listings-page">
+    <nav class="listings-nav" aria-label="Breadcrumb">
+      <a href="/">Aurora</a>
+      <a href="/ebay/utilities">eBay Utilities</a>
+    </nav>
+    <h1>eBay Listing Titles</h1>
+    <p>Load all offers from the configured eBay account and review their listing titles as JSON.</p>
+
+    <div class="actions">
+      <button id="load" type="button">Load listings</button>
+      <button id="save" type="button" hidden>Save JSON</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <pre id="output" hidden></pre>
+  </main>
+  <script src="/session.js"></script>
+  <script>
+    const loadBtn = document.getElementById('load');
+    const saveBtn = document.getElementById('save');
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+    let currentData = null;
+
+    loadBtn.addEventListener('click', async () => {
+      loadBtn.disabled = true;
+      saveBtn.hidden = true;
+      outputEl.hidden = true;
+      currentData = null;
+      statusEl.textContent = 'Loading listings…';
+      statusEl.className = 'status';
+
+      try {
+        const response = await fetch('/api/ebay/listings', { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+
+        currentData = Array.isArray(payload.titles) ? payload.titles : [];
+        outputEl.textContent = JSON.stringify(currentData, null, 2);
+        outputEl.hidden = false;
+        saveBtn.hidden = false;
+        statusEl.textContent = `Loaded ${currentData.length} listing(s).`;
+      } catch (error) {
+        statusEl.className = 'status error';
+        statusEl.textContent = `Unable to load listings: ${error.message}`;
+      } finally {
+        loadBtn.disabled = false;
+      }
+    });
+
+    saveBtn.addEventListener('click', () => {
+      if (!currentData) return;
+      const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ebay-listings-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

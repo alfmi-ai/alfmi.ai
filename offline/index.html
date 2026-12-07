@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f2748" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="application-name" content="Alfmi.ai" />
+    <meta name="author" content="Alfmi.ai" />
+    <meta
+      name="description"
+      content="Alfmi.ai is an open-source, self-hostable AI workspace. It includes chat, code, image design, search, and self-hosted deployment. The gradual relaunch starts with chat."
+    />
+    <meta name="keywords" content="AI software development, AI code agent, agentic software development, AI chat, AI image design, self-hosted AI, open-source AI, self-hostable AI, full-project workflows" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://alfmi.ai/" />
+    <link rel="icon" href="alfe_favicon_64x64.ico" sizes="64x64" type="image/x-icon" />
+    <link rel="manifest" href="manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Alfmi.ai" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://alfmi.ai/" />
+    <meta property="og:title" content="Alfmi.ai — Open-source, Self-hostable AI Workspace" />
+    <meta property="og:description" content="Alfmi.ai includes chat, code, image design, search, and self-hosted deployment. The gradual relaunch starts with chat." />
+    <meta property="og:image" content="https://alfmi.ai/assets/alfmi-social-preview.png" />
+    <meta property="og:image:width" content="1610" />
+    <meta property="og:image:height" content="1363" />
+    <meta property="og:image:alt" content="Alfmi.ai AI development workspace preview" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Alfmi.ai — Open-source, Self-hostable AI Workspace" />
+    <meta name="twitter:description" content="Chat, code, image design, search, and self-hosted deployment in one AI workspace. Relaunching gradually, with chat first." />
+    <meta name="twitter:image" content="https://alfmi.ai/assets/alfmi-social-preview.png" />
+    <meta name="twitter:image:alt" content="Alfmi.ai AI development workspace preview" />
+
+    <title>Alfmi.ai — Open-source, Self-hostable AI Workspace</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://alfmi.ai/#organization",
+            "name": "Alfmi.ai",
+            "url": "https://alfmi.ai/",
+            "logo": "https://alfmi.ai/alfe_favicon_64x64.ico",
+            "sameAs": ["https://github.com/alfmi-ai"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://alfmi.ai/#website",
+            "url": "https://alfmi.ai/",
+            "name": "Alfmi.ai",
+            "description": "An open-source, self-hostable AI workspace with chat, code, image design, search, and self-hosted deployment.",
+            "publisher": { "@id": "https://alfmi.ai/#organization" },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://alfmi.ai/#software",
+            "name": "Alfmi.ai",
+            "url": "https://alfmi.ai/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "description": "An open-source, self-hostable AI workspace with chat, full-repository code workflows, image design, search, project management, git collaboration, and self-hosted deployment.",
+            "isAccessibleForFree": true,
+            "author": { "@id": "https://alfmi.ai/#organization" }
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #e6edf8;
+        --muted: #9fb4d0;
+        --line: rgba(59, 130, 246, 0.38);
+        --blue: #3b82f6;
+        --blue-bright: #7dd3fc;
+        --blue-deep: #2563eb;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { min-width: 320px; background: #0f172a; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 76% 14%, rgba(59, 130, 246, 0.3), transparent 31rem),
+          radial-gradient(circle at 12% 88%, rgba(37, 99, 235, 0.2), transparent 30rem),
+          linear-gradient(180deg, #102a4e 0%, #0f172a 72%);
+        overflow-x: hidden;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        opacity: 0.27;
+        background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(to bottom, black, transparent 85%);
+      }
+
+      .shell { position: relative; width: min(1180px, calc(100% - 48px)); margin: auto; }
+
+      header {
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 760; letter-spacing: -.03em; }
+      .mark { width: 34px; height: 34px; border-radius: 7px; box-shadow: 0 0 0 1px rgba(125, 211, 252, .32), 0 8px 24px rgba(37, 99, 235, .32); }
+      .status { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .79rem; letter-spacing: .12em; text-transform: uppercase; }
+      .pulse { width: 8px; height: 8px; border-radius: 50%; background: #ffbd66; box-shadow: 0 0 0 6px rgba(255,189,102,.1); }
+
+      main { min-height: calc(100vh - 92px); }
+      .hero { min-height: calc(100vh - 92px); display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(36px, 8vw, 116px); align-items: center; padding: 70px 0 84px; }
+      .eyebrow { margin: 0 0 25px; color: var(--blue-bright); font: 650 .75rem/1 monospace; letter-spacing: .15em; text-transform: uppercase; }
+      h1 { max-width: 790px; margin: 0; font-size: clamp(2.38rem, 5.74vw, 5.18rem); line-height: .9; letter-spacing: -.075em; font-weight: 760; }
+      h1 span { color: transparent; -webkit-text-stroke: 1px rgba(159, 180, 208, .72); }
+      .lede { max-width: 650px; margin: 34px 0 0; color: var(--muted); font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.65; }
+      .lede strong { color: var(--ink); font-weight: 520; }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+      .button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 9px; padding: 0 21px; color: #fff; background: var(--blue-deep); border: 1px solid var(--blue); border-radius: 4px; font-weight: 730; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+      .button.multiline { padding-block: 8px; line-height: 1.2; text-align: center; }
+      .button.secondary { color: var(--ink); background: transparent; border-color: var(--line); }
+      .button:hover { transform: translateY(-2px); background: var(--blue); box-shadow: 0 12px 30px rgba(37, 99, 235, .3); }
+      .button:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 4px; }
+
+      .console { align-self: center; border: 1px solid var(--line); border-radius: 8px; background: rgba(30, 41, 59, .9); box-shadow: 0 35px 90px rgba(15, 23, 42, .6); transform: rotate(1.5deg); }
+      .console-top { display: flex; gap: 7px; padding: 15px; border-bottom: 1px solid var(--line); }
+      .console-top i { width: 8px; height: 8px; border-radius: 50%; background: #484a51; }
+      .console-body { padding: 28px 25px 31px; font: .82rem/1.75 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+      .console-body p { margin: 0; }
+      .console-body .command { color: var(--ink); }
+      .console-body .ok { color: var(--blue-bright); }
+      .console-body .violet { color: var(--blue); }
+      .cursor { display: inline-block; width: 8px; height: 1em; margin-left: 3px; vertical-align: -.15em; background: var(--blue-bright); animation: blink 1.1s step-end infinite; }
+
+      .details { padding: 30px 0 90px; }
+      .section-heading { max-width: 760px; margin-bottom: 34px; }
+      .section-heading h2 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.055em; line-height: 1; }
+      .section-heading p, .card p, .card li { color: var(--muted); line-height: 1.7; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 76px; }
+      .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card { padding: 27px; border: 1px solid var(--line); border-radius: 8px; background: rgba(15, 23, 42, .42); }
+      .card h3 { margin: 0 0 10px; font-size: 1.15rem; }
+      .card p { margin: 0; }
+      .card ul { margin: 12px 0 0; padding-left: 19px; }
+      .card a, .details a { color: var(--blue-bright); }
+      .tag { display: inline-block; margin-bottom: 14px; color: var(--blue-bright); font: 650 .68rem/1 monospace; letter-spacing: .12em; text-transform: uppercase; }
+      .wide { grid-column: 1 / -1; }
+      footer { display: flex; justify-content: space-between; gap: 24px; padding: 30px 0 42px; color: #7187a3; border-top: 1px solid var(--line); font-size: .8rem; }
+      footer a { color: var(--muted); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      .ipfs-note { display: inline-flex; align-items: center; gap: 7px; }
+      .ipfs-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 30px, 1180px); }
+        header { height: 76px; }
+        .hero { min-height: calc(100vh - 76px); grid-template-columns: 1fr; padding: 54px 0 70px; }
+        h1 { font-size: clamp(2.31rem, 12.6vw, 3.78rem); }
+        .console { transform: none; }
+        .grid, .grid.three { grid-template-columns: 1fr; }
+        .wide { grid-column: 1; }
+        footer { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand" aria-label="Alfmi.ai">
+          <img class="mark" src="alfe_favicon_64x64.ico" alt="" width="34" height="34" />
+          <span>Alfmi.ai</span>
+        </div>
+        <div class="status"><span class="pulse"></span>Temporarily offline</div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div>
+            <p class="eyebrow">// The workspace is being rebuilt</p>
+            <h1 id="hero-title">Making AI <span>worth building with.</span></h1>
+            <p class="lede"><strong>Alfmi.ai is an open-source, self-hostable AI workspace.</strong> It includes chat, code, image design, search, and self-hosted deployment. We’re relaunching gradually, starting with chat.</p>
+            <div class="actions">
+              <a class="button secondary" href="#project">About the project <span aria-hidden="true">↓</span></a>
+              <a class="button secondary multiline" href="https://lochner.tech/alfmi.ai.html" target="_blank" rel="noopener noreferrer">See Alfmi.ai<br />WebApp Screenshots</a>
+              <a class="button secondary" href="https://github.com/alfmi-ai" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <aside class="console" aria-label="Alfmi build status">
+            <div class="console-top" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="console-body">
+              <p><span class="violet">guest@alfmi.ai</span>:~$ status</p>
+              <p class="command">Checking the workspace...</p>
+              <br />
+              <p><span class="ok">✓</span> Self-hostable foundation</p>
+              <p><span class="ok">✓</span> Self-hostable Alfmi.ai chat</p>
+              <p><span class="ok">✓</span> Open-source foundation</p>
+              <p><span class="violet">◌</span> Gradual launch: chat first</p>
+              <br />
+              <p class="command">Back soon.<span class="cursor" aria-hidden="true"></span></p>
+            </div>
+          </aside>
+        </section>
+
+        <div class="details" id="project">
+          <section aria-labelledby="project-title">
+            <div class="section-heading">
+              <p class="eyebrow">// What we’re building</p>
+              <h2 id="project-title">One AI workspace, returning in stages.</h2>
+              <p>Alfmi.ai brings chat, full-repository code workflows, image design, search, project management, git collaboration, and self-hosted deployment into one product. The gradual launch starts with private conversations, planning, and iteration in chat before the full code workflow comes online.</p>
+            </div>
+            <div class="grid three">
+              <article class="card"><span class="tag">Launch phase one</span><h3>Alfmi.ai chat</h3><p>The workspace opens first with self-hostable conversations, planning, questions, and iteration.</p></article>
+              <article class="card"><span class="tag">Launch phase two</span><h3>Full-project code agent</h3><p>The next rollout phase adds branch-based repository runs, patch generation, diff review, and merge workflows—optimized for “do the work” prompts.</p></article>
+              <article class="card"><span class="tag">In progress</span><h3>Creative and connected</h3><p>AI image generation and iteration, fast search inside chat, and Printify integration using your own API key.</p></article>
+              <article class="card"><span class="tag">In progress</span><h3>Projects and git</h3><p>GitHub-style task boards, lightweight project management, git hosting, and standard repository collaboration workflows.</p></article>
+              <article class="card"><span class="tag">In progress</span><h3>Alfmi Shell · ALSH</h3><p>Bash shell modifications that bring Alfmi.ai workflows closer to the command line.</p></article>
+              <article class="card"><span class="tag">Open source</span><h3>Your model, your deployment</h3><p>Models are swappable backends, so teams can choose for speed, cost, and privacy rather than being locked to one provider.</p></article>
+            </div>
+          </section>
+
+          <section aria-labelledby="architecture-title">
+            <div class="section-heading"><p class="eyebrow">// Architecture</p><h2 id="architecture-title">One workspace, launching in stages.</h2><p>Alfmi.ai connects repository execution, branching, diffs, tasks, chat, and creative tools while keeping model backends interchangeable. The chat interface is the first part of the workspace to return.</p></div>
+            <div class="grid">
+              <article class="card"><h3>First launch phase</h3><p>The chat interface uses a separate browser frontend and Node.js API backend. The backend owns database access and mutable behavior while the static frontend can be delivered independently through IPFS.</p></article>
+              <article class="card"><h3>Interchangeable models</h3><p>Chat and future services are designed around swappable model backends, allowing choices based on speed, cost, and privacy instead of permanent provider lock-in.</p></article>
+              <article class="card wide"><h3>Full code-workspace architecture</h3><p>The complete workspace is designed around stateless frontends, a database, git host, LiteLLM proxy, and sandboxed working-environment servers. Its premium code path uses KAT-Coder-Pro V2 through StreamLake and OpenRouter; Qwen3-Coder-30B-A3B is the capacity-limited open path. Agents run unprivileged and are isolated to user files and git operations.</p></article>
+            </div>
+          </section>
+
+          <section aria-labelledby="privacy-title">
+            <div class="section-heading"><p class="eyebrow">// Privacy and infrastructure</p><h2 id="privacy-title">Private by design. Verifiable by deployment.</h2></div>
+            <div class="grid">
+              <article class="card"><h3>Protected workspace data</h3><p>Chat and prompt data is encrypted at rest using a zero-access-style approach. Git working directories are likewise encrypted whenever an agent is not actively working, and redaction controls reduce exposure in logs and telemetry.</p></article>
+              <article class="card"><h3>Immutable IPFS frontends</h3><p>Static releases are content-addressed, immutable, and verifiable by CID. Hosted Alfmi.ai chat keeps mutable state and database access on the trusted Node.js API backend; the IPFS frontend never connects directly to the database.</p></article>
+              <article class="card"><h3>Restricted network posture</h3><p>Official nodes advertise explicit trusted pins only, do not expose public gateway ports, route external traffic through a hardened reverse proxy, and use periodic cleanup to verify approved CIDs.</p></article>
+              <article class="card"><h3>Flexible self-hosting</h3><p>Self-hosters can serve the Alfmi.ai browser shell from its backend, or keep the frontend separate through IPFS, DNSLink, a desktop shell, or an IDE webview.</p></article>
+            </div>
+          </section>
+
+          <section aria-labelledby="deploy-title">
+            <div class="section-heading"><p class="eyebrow">// Run it your way</p><h2 id="deploy-title">Cloud today, simpler local installs ahead.</h2></div>
+            <div class="grid three">
+              <article class="card"><h3>Self-host Alfmi.ai</h3><p>Service notes and LiteLLM routing configuration support the initial chat launch, while the full code workspace has a Debian deployment guide. Simpler Docker, Snap, and Flatpak options are still being improved.</p></article>
+              <article class="card"><h3>Desktop prototype</h3><p>An incomplete Electron and electron-builder package explores Windows, Linux, and macOS distribution with Alfmi.ai chat and code workflows behind one local gateway and SQLite persistence.</p></article>
+              <article class="card"><h3>Mobile prototype</h3><p>Capacitor preparation explores Android and iOS shells. Signing, notarization, store readiness, dependency bundling, and end-to-end packaging validation remain in progress.</p></article>
+            </div>
+          </section>
+
+          <section aria-labelledby="source-title">
+            <div class="section-heading"><p class="eyebrow">// Open development</p><h2 id="source-title">Follow the work while we rebuild.</h2><p>Browse the source, deployment guides, architecture notes, IPFS verifier, and active packaging experiments on GitHub. Gaps and outdated self-hosting steps can be reported as issues.</p></div>
+            <div class="actions">
+              <a class="button" href="https://github.com/alfmi-ai" target="_blank" rel="noopener noreferrer">View Alfmi.ai on GitHub <span aria-hidden="true">↗</span></a>
+              <a class="button secondary" href="https://github.com/alfmi-ai/IPFSVerifier" target="_blank" rel="noopener noreferrer">Explore IPFSVerifier <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="lede">Licensed under the Alfmi.ai License v2.0. Built by <a href="https://lochner.tech">Lochner Technology</a>.</p>
+          </section>
+        </div>
+      </main>
+
+      <footer>
+        <span>© 2026 Alfmi.ai — Build with intelligence. Keep your agency.</span>
+        <span class="ipfs-note">Published on IPFS</span>
+      </footer>
+    </div>
+  </body>
+</html>
+<!-- blah -->

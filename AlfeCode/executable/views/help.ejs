@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AlfeCode Help</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    :root{--accent:#8a2be2;--accent-light:#7dd3fc;--bg:#0b1723;--card:#0f1724;--text:#eaeef2}
+    body{background:linear-gradient(135deg,#0b1220,#08121a);color:var(--text);font-family:Segoe UI,Arial,sans-serif;padding:2rem}
+    h1,h2{color:var(--accent);text-shadow:0 2px 18px rgba(138,43,226,0.12)}
+    a, a:visited{color:var(--accent-light)}
+    .help-card{max-width:960px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(125,211,252,0.08);padding:24px;border-radius:12px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    .muted{color:rgba(234,238,242,0.8)}
+    .section-grid{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+    .help-section{background:rgba(15,23,36,0.6);border:1px solid rgba(125,211,252,0.12);border-radius:12px;padding:16px;min-height:120px}
+    .help-section h2{font-size:1.05rem;margin-bottom:8px}
+    .help-section h3{font-size:0.95rem;margin:12px 0 6px}
+    .placeholder{color:rgba(234,238,242,0.65);font-style:italic}
+    .github-link-button{
+      display:inline-flex;
+      align-items:center;
+      gap:0.4rem;
+      padding:0.5rem 0.85rem;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,0.35);
+      background:linear-gradient(135deg, rgba(148,163,184,0.12) 0%, rgba(51,65,85,0.18) 100%);
+      color:var(--text);
+      font-weight:700;
+      cursor:pointer;
+      transition:border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .github-link-button:hover,
+    .github-link-button:focus-visible{
+      border-color:#a78bfa;
+      transform:translateY(-1px);
+      box-shadow:0 10px 22px rgba(124,58,237,0.22);
+    }
+    .help-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .help-header h1{
+      margin:0;
+    }
+    .subscribe-button{
+      align-self:flex-start;
+      padding:0.5rem 0.9rem;
+      border-radius:10px;
+      border:1px solid rgba(167,139,250,0.7);
+      background:linear-gradient(135deg, rgba(124,58,237,0.3) 0%, rgba(99,102,241,0.4) 100%);
+      color:#f8fafc;
+      font-weight:600;
+      cursor:pointer;
+      text-decoration:none;
+      transition:transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .subscribe-button:hover,
+    .subscribe-button:focus-visible{
+      transform:translateY(-1px);
+      border-color:#c4b5fd;
+      box-shadow:0 10px 22px rgba(124,58,237,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="help-card">
+    <div class="help-header">
+      <h1>Help Guide</h1>
+      <% if (account && (['Lite', 'Plus', 'Pro'].includes((account.plan || '').toString().trim()) || account.ever_subscribed)) { %>
+      <a href="/support" class="subscribe-button">Contact Support</a>
+      <% } %>
+    </div>
+
+    <div class="section-grid">
+      <section class="help-section">
+        <h2>Known Issues</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Git Repository Configuration</h2>
+        <p class="placeholder">Coming soon.</p>
+        <h3>Connecting to GitHub</h3>
+        <p class="placeholder">Coming soon.</p>
+        <h3>Connecting to GitLab</h3>
+        <p class="placeholder">Coming soon.</p>
+        <h3>Connecting to Bitbucket</h3>
+        <p class="placeholder">Coming soon.</p>
+        <h3>Branch Configuration</h3>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Running</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Settings</h2>
+        <p class="placeholder">Coming soon.</p>
+        <h3>Model Configuration</h3>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Results & Merge Workflow</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Editor</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Git Log</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Backlog</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+      <section class="help-section">
+        <h2>Chat</h2>
+        <p class="placeholder">Coming soon.</p>
+      </section>
+    </div>
+    <p class="muted" style="margin-top:20px;">
+      Visit the About page:
+      <button
+        type="button"
+        class="github-link-button"
+        onclick="window.open('/about.html','_blank','noopener,noreferrer');"
+        oncontextmenu="window.open('/about.html','_blank','noopener,noreferrer'); return false;"
+      >
+        About
+      </button>
+    </p>
+  </div>
+</body>
+</html>

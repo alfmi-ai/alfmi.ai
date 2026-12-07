@@ -1,0 +1,79 @@
+# Alfmir.ai offline splash — nginx site config (sites-available)
+#
+# Host layout mirrored by this directory:
+#   /etc/nginx/nginx.conf                     <- offline/nginx/nginx.conf
+#   /etc/nginx/sites-available/alfmir.ai      <- this file
+#   /etc/nginx/sites-enabled/alfmir.ai        <- offline/nginx/sites-enabled/alfmir.ai
+#
+# The sites-enabled entry is the same content as this file; update both in the
+# same change. On the host it may be a symlink to this file instead of a copy.
+#
+# Install on the Kubo host that runs the local gateway and pins the splash:
+#   sudo install -m 0644 offline/nginx/nginx.conf /etc/nginx/nginx.conf
+#   sudo install -m 0644 offline/nginx/sites-available/alfmir.ai /etc/nginx/sites-available/alfmir.ai
+#   sudo install -m 0644 offline/nginx/sites-enabled/alfmir.ai /etc/nginx/sites-enabled/alfmir.ai
+#   sudo certbot --nginx -d alfmir.ai -d www.alfmir.ai
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# The production splash IPNS ID is
+#   k2k4r8ozhic6sufyu19143d9m1qnoo8w8xsilwxkxtv140v7itflz2nd
+# Requests are proxied through the local Kubo gateway, so republishing a new
+# CID with `npm run ipfs:update` reaches the domain without an nginx edit.
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name alfmir.ai www.alfmir.ai;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://alfmir.ai$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+
+    server_name www.alfmir.ai;
+
+    ssl_certificate /etc/letsencrypt/live/alfmir.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/alfmir.ai/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    return 301 https://alfmir.ai$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+
+    server_name alfmir.ai;
+
+    ssl_certificate /etc/letsencrypt/live/alfmir.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/alfmir.ai/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080/ipns/k2k4r8ozhic6sufyu19143d9m1qnoo8w8xsilwxkxtv140v7itflz2nd/;
+
+        # Keep the path gateway form: do not forward alfmir.ai as Host unless
+        # Kubo is intentionally configured as a DNSLink gateway.
+        proxy_set_header Host $proxy_host;
+
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_redirect off;
+        proxy_buffering on;
+        proxy_read_timeout 120s;
+        proxy_connect_timeout 10s;
+    }
+}

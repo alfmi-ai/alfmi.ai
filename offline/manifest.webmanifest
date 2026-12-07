@@ -1,0 +1,17 @@
+{
+  "name": "Alfmi.ai — AI Workspace",
+  "short_name": "Alfmi.ai",
+  "description": "Self-hostable AI software development, chat, and image design workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "alfe_favicon_64x64.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}

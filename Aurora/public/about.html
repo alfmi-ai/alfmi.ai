@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About Alfmi.ai</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Aurora-like purple/cyan theme for about page */
+    :root{--accent:#8a2be2;--accent-light:#7dd3fc;--bg:#0b1723;--card:#0f1724;--text:#eaeef2}
+    body{background:linear-gradient(135deg,#0b1220,#08121a);color:var(--text);font-family:Segoe UI,Arial,sans-serif;padding:2rem}
+    h2{color:var(--accent);text-shadow:0 2px 18px rgba(138,43,226,0.12)}
+    a, a:visited{color:var(--accent-light)}
+    .about-card{max-width:800px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(125,211,252,0.08);padding:18px;border-radius:12px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    .muted{color:rgba(234,238,242,0.8)}
+  </style>
+</head>
+<body>
+  <div class="about-card">
+    <h2>About Alfmi.ai</h2>
+    <p class="muted">Alfmi.ai is an open source AI platform for full-project workflows.</p>
+    <p class="muted">It supports AI-assisted collaboration across code and chat workflows, including repository task execution, code changes, diffs, and merge-ready output. All source code is available on <a href="https://github.com/alfmi-ai" target="_blank">GitHub</a> for self-hosting, auditing, and customization.</p>
+    <h3 style="color:var(--accent-light);margin-top:18px;">Privacy &amp; Security</h3>
+    <p class="muted">Alfmi.ai is built with a focus on privacy and security. User data is used only to operate the product and is not sold or used for advertising. When third-party model providers are used, Alfmi.ai is configured to use providers that do not train on your data.</p>
+    <p class="muted">User content is encrypted at rest by default, including chat content and related metadata. Persistent storage systems (databases, backups, and object storage) hold encrypted data rather than plaintext wherever possible. Decryption is limited to user-authorized processing windows and only for the minimum time required to provide the service.</p>
+    <p class="muted">Front-end infrastructure is designed not to retain long-term user content, and runtime components use sandboxed, least-privilege execution boundaries. Redaction controls are applied to reduce accidental exposure in logs and operational telemetry.</p>
+    <p class="muted">No security model can guarantee absolute protection, but our goal is clear: reduce data exposure risk, reduce breach impact, and keep user trust at the center of how Alfmir is built.</p>
+
+    <p class="muted">Alfmi.ai is developed by <a href="https://lochner.tech" target="_blank">Lochner Technology</a>.</p>
+    <hr>
+
+    <div style="margin-top:18px;">
+      <div data-how-it-works></div>
+      <script>
+        (function(){
+          var container = document.querySelector('[data-how-it-works]');
+          if (!container) return;
+          fetch('/code/how-it-works.html')
+            .then(function(response){
+              return response.ok ? response.text() : '';
+            })
+            .then(function(html){
+              if (html) container.innerHTML = html;
+            });
+        })();
+      </script>
+      <p>Read our <a href="/terms.html" target="_blank">Terms of Service</a>, <a href="/privacy.html" target="_blank">Privacy Policy</a>, and <a href="/cookies.html" target="_blank">Cookies Policy</a>.</p>
+    </div>
+  </div>
+</body>
+</html>

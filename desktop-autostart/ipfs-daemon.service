@@ -1,0 +1,13 @@
+[Unit]
+Description=IPFS daemon in screen session "ipfs"
+
+[Service]
+Type=forking
+WorkingDirectory=%h
+ExecStart=/usr/bin/screen -dmS ipfs /bin/bash -lc 'ipfs daemon'
+ExecStop=-/usr/bin/screen -S ipfs -X quit
+RemainAfterExit=yes
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

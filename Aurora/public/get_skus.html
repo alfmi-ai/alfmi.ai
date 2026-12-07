@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Amazon SKU List</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body style="padding:1rem;">
+  <h2>Amazon SKU List</h2>
+  <form id="skuForm" style="display:flex;flex-direction:column;gap:0.5rem;max-width:400px;">
+    <label>Seller ID
+      <input type="text" id="sellerId" required>
+    </label>
+    <label>Marketplace ID
+      <input type="text" id="marketplaceId" required>
+    </label>
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit">Fetch SKUs</button>
+      <button type="button" id="saveBtn">Save</button>
+    </div>
+  </form>
+  <div style="margin-top:1rem;max-width:600px;">
+    <h3>Import SKUs from Amazon page</h3>
+    <textarea id="importText" rows="10" style="width:100%;"></textarea>
+    <div style="margin-top:0.5rem;">
+      <button type="button" id="importBtn">Import</button>
+    </div>
+  </div>
+  <pre id="output" style="margin-top:1rem;background:#000;color:#0f0;padding:0.5rem;height:200px;overflow:auto;"></pre>
+  <script src="/session.js"></script>
+  <script>
+  const form = document.getElementById('skuForm');
+  const out = document.getElementById('output');
+  const saveBtn = document.getElementById('saveBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importText = document.getElementById('importText');
+
+    async function loadSettings(){
+      try {
+        const res = await fetch('/api/settings?keys=amazon_seller_id,amazon_marketplace_id');
+        if(res.ok){
+          const data = await res.json();
+          (data.settings || []).forEach(s => {
+            if(s.key === 'amazon_seller_id' && s.value){
+              document.getElementById('sellerId').value = s.value;
+            }
+            if(s.key === 'amazon_marketplace_id' && s.value){
+              document.getElementById('marketplaceId').value = s.value;
+            }
+          });
+        }
+      }catch(e){ console.error(e); }
+    }
+
+    saveBtn.addEventListener('click', async () => {
+      const sellerId = document.getElementById('sellerId').value;
+      const marketplaceId = document.getElementById('marketplaceId').value;
+      out.textContent = 'Saving...';
+      try {
+        await fetch('/api/settings/batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ settings: [
+            { key: 'amazon_seller_id', value: sellerId },
+            { key: 'amazon_marketplace_id', value: marketplaceId }
+          ] })
+        });
+        out.textContent = 'Saved.';
+      } catch(err){
+        out.textContent = 'Save failed: ' + err.message;
+      }
+    });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    out.textContent = 'Loading...';
+      const sellerId = document.getElementById('sellerId').value;
+      const marketplaceId = document.getElementById('marketplaceId').value;
+      try {
+        const resp = await fetch(`/api/amazon/skus?sellerId=${encodeURIComponent(sellerId)}&marketplaceId=${encodeURIComponent(marketplaceId)}`);
+        const data = await resp.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch(err){
+      out.textContent = 'Error: ' + err.message;
+    }
+  });
+
+  importBtn.addEventListener('click', async () => {
+    const text = importText.value.trim();
+    if(!text){
+      out.textContent = 'Nothing to import';
+      return;
+    }
+    out.textContent = 'Importing...';
+    try {
+      const resp = await fetch('/api/local_skus/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      const data = await resp.json();
+      out.textContent = JSON.stringify(data, null, 2);
+    } catch(err){
+      out.textContent = 'Import failed: ' + err.message;
+    }
+  });
+
+    loadSettings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; }
+body { max-width: 860px; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.55; }
+pre { font: inherit; }
+.contact-card { margin: 2rem 0; padding: 1.25rem; border: 1px solid #8888; border-radius: 12px; }
+.contact-card label { display: block; margin-top: 1rem; font-weight: 650; }
+.contact-card input, .contact-card select, .contact-card textarea { box-sizing: border-box; width: 100%; margin-top: .35rem; padding: .7rem; font: inherit; }
+.contact-card textarea { min-height: 9rem; resize: vertical; }
+.contact-card button { margin-top: 1rem; padding: .7rem 1.1rem; font: inherit; cursor: pointer; }
+.contact-card button:disabled { cursor: wait; opacity: .65; }
+.contact-status { min-height: 1.5rem; margin-top: .75rem; font-weight: 600; }
+.contact-note { font-size: .92rem; }
+.captcha-row { display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: end; }
+.captcha-row button { margin-top: 0; }
+@media (max-width: 520px) { .captcha-row { grid-template-columns: 1fr; } }

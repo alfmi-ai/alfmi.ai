@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Settings</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    :root{
+      --settings-bg:#0b1120;
+      --settings-card-bg:rgba(15,23,42,0.9);
+      --settings-border:rgba(71,85,105,0.4);
+      --settings-input-bg:#0f172a;
+      --settings-input-border:rgba(148,163,184,0.25);
+      --settings-text:#e2e8f0;
+      --settings-muted:#94a3b8;
+      --settings-accent:#7c3aed;
+      --settings-accent-strong:#a78bfa;
+    }
+    body{
+      font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      display:flex;
+      justify-content:center;
+      background:var(--settings-bg);
+      color:var(--settings-text);
+      min-height:100vh;
+      margin:0;
+      padding:32px 20px;
+    }
+    .card{
+      background:var(--settings-card-bg);
+      padding:24px;
+      border-radius:12px;
+      border:1px solid var(--settings-border);
+      width:min(520px, 100%);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      box-shadow:0 20px 45px rgba(0,0,0,0.35);
+    }
+    .card h2{
+      margin:0 0 6px 0;
+    }
+    .settings-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .settings-header__title-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .settings-header .logout-button{
+      align-self:auto;
+      margin:0;
+      white-space:nowrap;
+    }
+    select{font-size:1rem;padding:10px;margin:6px 0 0 0;width:100%;background:var(--settings-input-bg);color:var(--settings-text);border:1px solid var(--settings-input-border);border-radius:8px;}
+    .account-meta-select:disabled{
+      appearance:none;
+      -webkit-appearance:none;
+      -moz-appearance:none;
+      background-image:none;
+      padding-right:8px;
+    }
+    .account-meta-select:disabled::-ms-expand{
+      display:none;
+    }
+    label{font-size:0.85rem;color:var(--settings-muted);display:block;margin-top:8px;}
+    .footer{
+      margin-top:auto;
+      padding-top:12px;
+      border-top:1px solid rgba(148,163,184,0.12);
+      color:var(--settings-muted);
+      text-align:center;
+      display:flex;
+      justify-content:center;
+      gap:8px;
+    }
+    .footer a{color:inherit;}
+    .github-link-button{
+      display:inline-flex;
+      align-items:center;
+      gap:0.4rem;
+      padding:0.5rem 0.85rem;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,0.35);
+      background:linear-gradient(135deg, rgba(148,163,184,0.12) 0%, rgba(51,65,85,0.18) 100%);
+      color:inherit;
+      font-weight:700;
+      cursor:pointer;
+      transition:border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .github-link-button:hover,
+    .github-link-button:focus-visible{
+      border-color:var(--settings-accent-strong);
+      transform:translateY(-1px);
+      box-shadow:0 10px 22px color-mix(in srgb, var(--settings-accent) 38%, transparent);
+    }
+    .github-link-icon svg{
+      width:18px;
+      height:18px;
+      fill:currentColor;
+      flex-shrink:0;
+    }
+    .support-ticket{
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,0.25);
+      background:rgba(15,23,42,0.6);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .support-ticket h3{
+      margin:0;
+      font-size:1rem;
+      color:var(--settings-text);
+    }
+    .section-title{
+      margin:0 0 6px 0;
+      font-size:1rem;
+      color:#e2e8f0;
+    }
+    .support-ticket p{
+      margin:0;
+      color:color-mix(in srgb, var(--settings-text) 86%, #64748b);
+      font-size:0.95rem;
+    }
+    .subscribe-button{
+      align-self:flex-start;
+      padding:0.5rem 0.9rem;
+      border-radius:10px;
+      border:1px solid color-mix(in srgb, var(--settings-accent-strong) 75%, transparent);
+      background:linear-gradient(135deg, color-mix(in srgb, var(--settings-accent) 35%, transparent) 0%, color-mix(in srgb, var(--settings-accent-strong) 40%, transparent) 100%);
+      color:#f8fafc;
+      font-weight:600;
+      cursor:pointer;
+      transition:transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .subscribe-button:hover,
+    .subscribe-button:focus-visible{
+      transform:translateY(-1px);
+      border-color:color-mix(in srgb, var(--settings-accent-strong) 90%, #fff 10%);
+      box-shadow:0 10px 22px color-mix(in srgb, var(--settings-accent) 38%, transparent);
+    }
+    .subscribe-button--inline{
+      padding:0.15rem 0.55rem;
+      border-radius:8px;
+      font-size:0.75rem;
+      line-height:1.2;
+      align-self:center;
+    }
+    .usage-locked{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      font-size:0.85rem;
+      color:var(--settings-muted);
+    }
+    .logout-button{
+      align-self:flex-start;
+      padding:0.5rem 0.9rem;
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,0.5);
+      background:rgba(15,23,42,0.6);
+      color:var(--settings-text);
+      font-weight:600;
+      cursor:pointer;
+      transition:transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .logout-button:hover,
+    .logout-button:focus-visible{
+      transform:translateY(-1px);
+      border-color:#f87171;
+      box-shadow:0 10px 22px rgba(248,113,113,0.2);
+    }
+    .logout-button--danger{
+      border-color:rgba(248,113,113,0.8);
+      background:rgba(127,29,29,0.45);
+      color:#fee2e2;
+    }
+    .logout-button--danger:hover,
+    .logout-button--danger:focus-visible{
+      border-color:#fca5a5;
+      box-shadow:0 10px 22px rgba(239,68,68,0.32);
+    }
+    .logout-feedback{
+      font-size:0.75rem;
+      color:var(--settings-muted);
+    }
+    .logout-feedback.success{
+      color:#a7f3d0;
+    }
+    .logout-feedback.error{
+      color:#fca5a5;
+    }
+    select option:disabled,
+    select option.engine-option-disabled{
+      color:color-mix(in srgb, var(--settings-muted) 72%, #334155);
+    }
+    .model-select-wrapper{
+      position:relative;
+      width:100%;
+    }
+    .model-select-button{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,0.4);
+      background:rgba(15,23,42,0.7);
+      color:#e2e8f0;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      cursor:pointer;
+      font-size:0.95rem;
+    }
+    .model-select-button:focus-visible{
+      outline:2px solid rgba(59,130,246,0.7);
+      outline-offset:2px;
+    }
+    .model-select-button__text{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+    .model-select-button__caret{
+      color:#94a3b8;
+      font-size:0.8rem;
+    }
+    .model-select-menu{
+      position:absolute;
+      top:calc(100% + 6px);
+      left:0;
+      right:0;
+      max-height:260px;
+      overflow:auto;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,0.25);
+      background:rgba(6,8,15,0.98);
+      box-shadow:0 18px 40px rgba(2,6,23,0.6);
+      z-index:20;
+      padding:6px;
+    }
+    .model-select-option{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      background:transparent;
+      border:1px solid transparent;
+      color:#e2e8f0;
+      text-align:left;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      cursor:pointer;
+    }
+    .model-select-option:hover{
+      background:rgba(30,41,59,0.65);
+      border-color:rgba(148,163,184,0.2);
+    }
+    .model-select-option.is-selected{
+      border-color:transparent;
+      background:transparent;
+    }
+    .model-select-option:disabled{
+      cursor:not-allowed;
+      color:#64748b;
+      background:rgba(15,23,42,0.4);
+    }
+    .model-select-option.usage-limit-disabled{
+      cursor:not-allowed;
+      color:#64748b;
+      background:rgba(124,58,237,0.25);
+      border-color:rgba(124,58,237,0.35);
+      opacity:0.7;
+    }
+    .model-select-option.usage-limit-disabled:hover{
+      background:rgba(124,58,237,0.3);
+      border-color:rgba(124,58,237,0.5);
+    }
+    .model-select-option__label{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:6px;
+      font-weight:600;
+    }
+    .model-select-option__meta{
+      color:#94a3b8;
+      font-size:0.8rem;
+    }
+    .model-select-native{
+      position:absolute;
+      left:-9999px;
+      width:1px;
+      height:1px;
+      opacity:0;
+      pointer-events:none;
+    }
+    .usage-badge{
+      display:inline-flex;
+      align-items:center;
+      padding:2px 6px;
+      border-radius:999px;
+      font-size:0.7rem;
+      font-weight:600;
+      margin-left:6px;
+      text-transform:none;
+    }
+    .usage-low{
+      background:rgba(59,130,246,0.2);
+      color:#93c5fd;
+      border:1px solid rgba(59,130,246,0.4);
+    }
+    .usage-medium{
+      background:rgba(250,204,21,0.2);
+      color:#fde047;
+      border:1px solid rgba(250,204,21,0.45);
+    }
+    .usage-high{
+      background:rgba(249,115,22,0.2);
+      color:#fb923c;
+      border:1px solid rgba(249,115,22,0.45);
+    }
+    .usage-very-high{
+      background:rgba(255,69,0,0.2);
+      color:orangered;
+      border:1px solid rgba(255,69,0,0.45);
+    }
+    .engine-feedback{
+      font-size:0.85rem;
+      color:#94a3b8;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    .engine-feedback.success{
+      color:#a7f3d0;
+    }
+    .engine-feedback.error{
+      color:#fca5a5;
+    }
+    .engine-feedback.hidden{
+      display:none;
+    }
+    .ui-settings-feedback{
+      font-size:0.75rem;
+      color:#94a3b8;
+    }
+    .ui-settings-feedback.success{
+      color:#a7f3d0;
+    }
+    .ui-settings-feedback.error{
+      color:#fca5a5;
+    }
+    .ui-settings-feedback.hidden{
+      display:none;
+    }
+    .hidden{
+      display:none !important;
+    }
+    .theme-select-row{
+      margin-top:4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="__alfe_root" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+  <div class="card">
+    <div class="settings-header">
+      <div class="settings-header__title-wrap">
+        <h2>Settings</h2>
+        <span id="logoutFeedback" class="logout-feedback hidden" aria-live="polite"></span>
+      </div>
+      <% if (account && account.email) { %>
+      <button type="button" id="logoutButton" class="logout-button logout-button--danger">Log Out</button>
+      <% } %>
+    </div>
+    <div style="<%= modelDropdownHidden ? 'display:none;' : '' %>">
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#e2e8f0;">Model</h3>
+      <div class="model-select-wrapper">
+        <button id="modelSelectButton" type="button" class="model-select-button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="model-select-button__text">Loading models…</span>
+          <span class="model-select-button__caret">▼</span>
+        </button>
+        <div id="modelSelectMenu" class="model-select-menu hidden" role="listbox" aria-label="Model list"></div>
+      </div>
+      <select id="modelSelect" class="model-select-native" disabled aria-disabled="true"></select>
+    <div style="margin-top:8px;">
+      <span id="defaultModelFeedback" class="default-model-feedback hidden" aria-live="polite"></span>
+    </div>
+    </div>
+    <% if (!engineDropdownHidden) { %>
+    <div style="margin-top:8px;">
+      <label for="engineSelect">Engine</label>
+      <select id="engineSelect">
+        <option value="auto">Auto</option>
+        <option value="qwen">Qwen</option>
+        <option value="codex">Codex</option>
+        <option value="cline">Cline</option>
+        <option value="sterling">Sterling</option>
+        <option value="kilo">Kilo</option>
+      </select>
+      <div style="margin-top:6px;">
+        <span id="engineFeedback" class="engine-feedback hidden" aria-live="polite"></span>
+      </div>
+    </div>
+    <% } %>
+    <p id="info" style="color:#94a3b8;margin:2px 0 8px 0;"></p>
+    <div style="margin-top:8px;">
+      <label for="concurrencySelect">Concurrent tasks</label>
+      <select id="concurrencySelect" name="concurrencySelect">
+        <% for (let count = 1; count <= 10; count += 1) { %>
+        <option value="<%= count %>"><%= count %></option>
+        <% } %>
+      </select>
+      <p style="color:var(--settings-muted);font-size:0.8rem;margin:4px 0 0;">Additional tasks wait in the queue until a slot is available.</p>
+      <span id="concurrencyFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+    </div>
+    <% if (showGitLogButtonTarget) { %>
+    <div style="margin-top:8px;">
+      <label for="gitButtonSelect">Git Log Button Target</label>
+      <select id="gitButtonSelect" style="width:100%;padding:10px;margin-top:6px;">
+        <option value="git-log">Git Log</option>
+        <option value="git-tree">Git Tree</option>
+      </select>
+    </div>
+    <% } %>
+    <h3 class="section-title">UI Settings</h3>
+    <div class="support-ticket" aria-live="polite">
+      <div class="theme-select-row">
+        <label for="themeSelect" style="font-weight:600;margin-top:0;">Theme</label>
+        <select id="themeSelect" name="themeSelect">
+          <option value="blue">Blue</option>
+          <option value="green">Green</option>
+          <option value="dark-nexum-purple">Purple</option>
+        </select>
+        <span id="themeFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      </div>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="submitOnEnterCheckbox" name="submitOnEnter">
+        <span>Enter/Return submits prompt</span>
+      </label>
+      <span id="submitOnEnterFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="promptHintsCheckbox" name="promptHints">
+        <span>Show prompt 'try' suggestions</span>
+      </label>
+      <span id="promptHintsFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="alwaysNewChatFromMainCheckbox" name="alwaysNewChatFromMain">
+        <span>Main prompt always starts a new chat (no follow-up)</span>
+      </label>
+      <span id="alwaysNewChatFromMainFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="showRepoNameInTaskTitleCheckbox" name="showRepoNameInTaskTitle">
+        <span>Show repository name in tab title while a task is active</span>
+      </label>
+      <span id="showRepoNameInTaskTitleFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="showDemoReposCheckbox" name="showDemoRepos">
+        <span>Show Demo repositories in list</span>
+      </label>
+      <span id="showDemoReposFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;" class="hidden">
+        <input type="checkbox" id="helpButtonVisibleCheckbox" name="helpButtonVisible">
+        <span>Help (?) button on top right</span>
+      </label>
+      <span id="helpButtonVisibleFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+      <label style="font-weight:600;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="qwenShowDebugInfoCheckbox" name="qwenShowDebugInfo">
+        <span>Qwen: Show debug [info]</span>
+      </label>
+      <span id="qwenShowDebugInfoFeedback" class="ui-settings-feedback hidden" aria-live="polite"></span>
+    </div>
+    <% if (apiPanelEnabled) { %>
+    <h3 class="section-title">API</h3>
+    <div class="support-ticket" aria-live="polite">
+    </div>
+    <% } %>
+    <h3 class="section-title">Help and Support</h3>
+    <div class="support-ticket" aria-live="polite">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <% if (!helpButtonHidden) { %>
+        <a href="/help.html" class="subscribe-button">View Help Guide</a>
+        <% } %>
+      </div>
+      <hr style="border:0;border-top:1px solid #1e293b;margin:8px 0;">
+      <p id="supportPlanNotice">You must be logged in to send a support ticket.</p>
+      <button type="button" id="supportActionButton" class="subscribe-button" data-support-url="/support">Sign Up / Log In</button>
+    </div>
+    <div style="margin-top:8px;">
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#e2e8f0;">Usage</h3>
+      <div class="support-ticket" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:0.95rem;color:#e2e8f0;">Code</h4>
+            <div id="codeUsageLimited" style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                <div id="codeUsageBarFill" style="height:100%;width:0%;background:#38bdf8;"></div>
+              </div>
+              <span id="codeUsageLimit" style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">0/20 code runs</span>
+            </div>
+            <div id="freeCodeUsageUpsell" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;">
+              <span style="font-size:0.95rem;color:#e2e8f0;font-weight:600;">Subscribe for Unlimited use.</span>
+              <button type="button" class="subscribe-button subscribe-button--inline" data-cta-action="subscribe">Subscribe Now</button>
+            </div>
+            <div id="loggedOutCodeUsageUpsell" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;">
+              <span style="font-size:0.95rem;color:#e2e8f0;font-weight:600;">Log in for increased limits.</span>
+              <button type="button" class="subscribe-button subscribe-button--inline" data-cta-action="auth">Sign Up / Log In</button>
+            </div>
+            <hr id="codeUsageDivider" class="hidden" style="border:0;border-top:1px solid #1e293b;margin:8px 0;">
+            <div id="codeUsageUnlimited" class="hidden" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;">
+              <span id="codeUsageUnlimitedText" style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">Code usage is Unlimited*</span>
+              <span id="codeUsageUnlimitedNote" class="hidden" style="font-size:0.8rem;color:#94a3b8;">Unlimited usage may change. You may be rate-limited.</span>
+            </div>
+            <div id="proCodeUsageSection" class="hidden" style="margin-top:12px;">
+              <h4 style="margin:0 0 6px 0;font-size:0.9rem;color:#e2e8f0;">Pro Code</h4>
+              <span style="font-size:0.85rem;color:#94a3b8;">Code usage of Pro models.</span>
+              <div id="proCodeUsageBar" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                <div style="flex:1;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                  <div style="height:100%;width:0%;background:#38bdf8;"></div>
+                </div>
+                <span id="proCodeUsageLimit" style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">n/10000 cycles</span>
+              </div>
+            </div>
+          </div>
+          <% if (searchEnabled2026) { %>
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:0.95rem;color:#e2e8f0;">Search</h4>
+            <div id="searchUsageBar" class="hidden" style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:0%;background:#38bdf8;"></div>
+              </div>
+              <span id="searchUsageLimit" style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">0/0 searches</span>
+            </div>
+            <div id="searchLockedNotice" class="usage-locked hidden">
+              <span>You must be logged in to use Search.</span>
+              <button type="button" class="subscribe-button subscribe-button--inline" data-cta-action="auth">Sign Up / Log In</button>
+            </div>
+          </div>
+          <% } %>
+          <% if (imagesEnabled2026) { %>
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:0.95rem;color:#e2e8f0;">Image Design</h4>
+            <div id="imageUsageBar" class="hidden" style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:0%;background:#38bdf8;"></div>
+              </div>
+              <span id="imageUsageLimit" style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">0/0 images</span>
+            </div>
+            <div id="imageLockedNotice" class="usage-locked hidden">
+              <span>You must be logged in to use Image Design.</span>
+              <button type="button" class="subscribe-button subscribe-button--inline" data-cta-action="auth">Sign Up / Log In</button>
+            </div>
+          </div>
+          <% } %>
+          <% if (showPrintifyUploadUsage) { %>
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:0.95rem;color:#e2e8f0;">Printify Upload</h4>
+            <hr style="border:0;border-top:1px solid #1e293b;margin:8px 0;">
+            <div id="printifyUsageUnlimited" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;">
+              <span style="font-size:0.85rem;color:#94a3b8;white-space:nowrap;">Printify Upload usage is Unlimited*</span>
+              <span style="font-size:0.8rem;color:#94a3b8;">Unlimited usage may change. You may be rate-limited.</span>
+            </div>
+          </div>
+          <% } %>
+        </div>
+        <hr style="border:0;border-top:1px solid #1e293b;margin:12px 0 8px 0;">
+        <p style="margin:12px 0 0 0;font-size:0.8rem;color:#94a3b8;">All limits are monthly.</p>
+      </div>
+    </div>
+    <div id="accountPanel" class="hidden" style="margin-top:12px;">
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#e2e8f0;">Account</h3>
+      <div class="support-ticket" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Email</span>
+            <span id="accountEmail" style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Plan</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <select
+                id="accountPlanSelect"
+                aria-label="Account plan"
+                class="account-meta-select"
+                style="font-size:0.85rem;color:#e2e8f0;background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:4px 8px;"
+              >
+                <option value="Logged-out Session">Logged-out Session</option>
+                <option value="Free">Free</option>
+                <option value="Lite">Subscribed</option>
+                <option id="accountPlanPlusOption" value="Plus" disabled hidden>Plus</option>
+                <option value="Pro" hidden>Pro</option>
+              </select>
+              <a
+                id="manageSubscriptionButton"
+                href="https://subscription.alfe.bot/customer_authentication/login?return_to=%2Ftools%2Fmemberships&locale=en&ui_hint=full&login_hint=<%= account && account.email ? encodeURIComponent(account.email) : '' %>"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="subscribe-button subscribe-button--inline hidden"
+                style="align-self:flex-end;"
+              >
+                Manage Subscription
+              </a>
+              <span id="accountPlanFeedback" class="hidden" style="font-size:0.75rem;color:#94a3b8;">Saved.</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Ever subscribed</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <select
+                id="accountEverSubscribedSelect"
+                aria-label="Ever subscribed"
+                class="account-meta-select"
+                style="font-size:0.85rem;color:#e2e8f0;background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:4px 8px;"
+                <%= allowAccountPlanEdit ? '' : 'disabled' %>
+              >
+                <option value="false">False</option>
+                <option value="true">True</option>
+              </select>
+              <span id="accountEverSubscribedFeedback" class="hidden" style="font-size:0.75rem;color:#94a3b8;">Saved.</span>
+            </div>
+          </div>
+          <% if (allowConfigIpControls) { %>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">NodeAddress</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;">0.0.0.0</span>
+          </div>
+          <% } %>
+          <% if (allowConfigIpControls) { %>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Openrouter.ai Key</span>
+            <div style="display:flex;align-items:center;gap:6px;max-width:70%;justify-content:flex-end;">
+              <span id="accountOpenrouterApiKey" style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;">—</span>
+              <button type="button" id="editOpenrouterApiKeyButton" aria-label="Generate Openrouter API key" title="Generate Openrouter API key" class="logout-button" style="padding:0.2rem 0.45rem;font-size:0.8rem;line-height:1;">Generate Key</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <span id="accountOpenrouterApiKeyFeedback" class="hidden" style="font-size:0.75rem;color:#94a3b8;"></span>
+          </div>
+          <% } %>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Session</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+              <span id="accountSession" style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;">—</span>
+              <% if (allowConfigIpControls) { %>
+              <button type="button" id="refreshSessionButton" class="logout-button" style="padding:0.35rem 0.7rem;font-size:0.75rem;">Refresh Session ID</button>
+              <button type="button" id="resetUsageButton" class="logout-button" style="padding:0.35rem 0.7rem;font-size:0.75rem;">Reset Usage</button>
+              <span id="refreshSessionFeedback" class="logout-feedback hidden" aria-live="polite"></span>
+              <span id="resetUsageFeedback" class="logout-feedback hidden" aria-live="polite"></span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% if (typeof dbConnectionInfo !== "undefined" && dbConnectionInfo) { %>
+    <div style="margin-top:12px;">
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#e2e8f0;">Database Connection</h3>
+      <div class="support-ticket" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Type</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.type || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Source</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.source || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">URL</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.url || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Host</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.host || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Port</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.port || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">Database</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.database || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">User</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.user || "—" %></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <span style="font-size:0.85rem;color:#94a3b8;">SSL</span>
+            <span style="font-size:0.85rem;color:#e2e8f0;word-break:break-all;text-align:right;"><%= dbConnectionInfo.ssl ? "Enabled" : "Disabled" %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+    <footer class="footer">
+      <% if (allowModelOrderEdit) { %>
+      <a href="/agent/settings/order">Edit model order</a>
+      <span aria-hidden="true">|</span>
+      <% } %>
+      <% if (allowVmRunsLink) { %>
+      <a href="/vm_runs">VM runs</a>
+      <span aria-hidden="true">|</span>
+      <% } %>
+      <button
+        type="button"
+        class="github-link-button"
+        onclick="window.open('/about.html','_blank','noopener,noreferrer');"
+        oncontextmenu="window.open('/about.html','_blank','noopener,noreferrer'); return false;"
+      >
+        About
+      </button>
+      <span aria-hidden="true">|</span>
+      <button
+        type="button"
+        class="github-link-button"
+        onclick="window.open('https://alfmi.ai','_blank','noopener,noreferrer');"
+      >
+        GitHub
+        <span aria-hidden="true" class="github-link-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.49 7.49 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        </span>
+      </button>
+    </footer>
+    <% if (account && account.email) { %>
+    <div style="display:flex;justify-content:center;align-items:center;margin-top:16px;">
+      <button type="button" id="logoutButtonBottom" class="logout-button logout-button--danger">Log Out</button>
+    </div>
+    <% } %>
+  </div>
+  </div>
+  <script>
+    window.MODEL_ONLY_CONFIG = {
+      accountsEnabled: <%- JSON.stringify(typeof accountsEnabled === "undefined" ? true : accountsEnabled) %>,
+      disableAllLimits: <%- JSON.stringify(Boolean(disableAllLimits)) %>,
+      accountPlanEditable: <%- JSON.stringify(Boolean(allowAccountPlanEdit)) %>,
+      allowConfigIpControls: <%- JSON.stringify(Boolean(allowConfigIpControls)) %>,
+      qwenDebugEnabled: <%- JSON.stringify(typeof qwenDebugEnabled === "undefined" ? false : qwenDebugEnabled) %>,
+    };
+  </script>
+  <script src="/JS/model_only.js"></script>
+    <script>
+    (function(){
+      const STORAGE_KEY = 'alfeTaskConcurrency';
+      const select = document.getElementById('concurrencySelect');
+      const feedback = document.getElementById('concurrencyFeedback');
+      if (!select) return;
+      const normalize = function(value){
+        const parsed = Number.parseInt(value, 10);
+        return Number.isFinite(parsed) ? Math.min(10, Math.max(1, parsed)) : 1;
+      };
+      const send = function(value){
+        try { window.parent.postMessage({ type:'sterling:settings', key:'concurrency', value:value }, '*'); } catch (error) {}
+      };
+      const current = normalize((function(){ try { return localStorage.getItem(STORAGE_KEY); } catch (error) { return null; } })());
+      select.value = String(current);
+      send(current);
+      select.addEventListener('change', function(){
+        const value = normalize(select.value);
+        try { localStorage.setItem(STORAGE_KEY, String(value)); } catch (error) {}
+        send(value);
+        if (feedback) {
+          feedback.textContent = 'Saved';
+          feedback.classList.remove('hidden', 'error');
+          feedback.classList.add('success');
+        }
+      });
+    })();
+    </script>
+    <% if (showGitLogButtonTarget) { %>
+    <script>
+    (function(){
+      try{
+        const sel=document.getElementById('gitButtonSelect');
+        const STORAGE_KEY='sterling.gitButtonTarget';
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'gitButtonTarget', value:val}, '*'); }catch(e){} }
+        const cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY) || 'git-log'; }catch(e){ return 'git-log'; } })();
+        if(sel) sel.value = cur;
+        send(cur);
+        if(sel){ sel.addEventListener('change', function(){ const v=sel.value; try{ localStorage.setItem(STORAGE_KEY, v); }catch(e){} send(v); }); }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <% } %>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_THEME = 'sterlingUiTheme';
+        const DEFAULT_THEME = 'blue';
+        const themeSelect = document.getElementById('themeSelect');
+        const feedback = document.getElementById('themeFeedback');
+        let feedbackTimeout = null;
+        const THEMES = new Set(['blue', 'dark-nexum-purple', 'green']);
+        function normalizeTheme(value){
+          if(typeof value !== 'string') return DEFAULT_THEME;
+          const trimmed = value.trim().toLowerCase();
+          return THEMES.has(trimmed) ? trimmed : DEFAULT_THEME;
+        }
+        function applyThemeLocally(theme){
+          const root = document.documentElement;
+          if(!root) return;
+          if(theme === 'dark-nexum-purple'){
+            root.style.setProperty('--settings-bg', '#0b1120');
+            root.style.setProperty('--settings-card-bg', 'rgba(15,23,42,0.9)');
+            root.style.setProperty('--settings-border', 'rgba(71,85,105,0.4)');
+            root.style.setProperty('--settings-input-bg', '#0f172a');
+            root.style.setProperty('--settings-input-border', 'rgba(148,163,184,0.25)');
+            root.style.setProperty('--settings-text', '#e2e8f0');
+            root.style.setProperty('--settings-muted', '#94a3b8');
+            root.style.setProperty('--settings-accent', '#7c3aed');
+            root.style.setProperty('--settings-accent-strong', '#a78bfa');
+            return;
+          }
+          if(theme === 'green'){
+            root.style.setProperty('--settings-bg', '#071a12');
+            root.style.setProperty('--settings-card-bg', 'rgba(7,28,18,0.92)');
+            root.style.setProperty('--settings-border', 'rgba(34,197,94,0.34)');
+            root.style.setProperty('--settings-input-bg', '#0c2e1d');
+            root.style.setProperty('--settings-input-border', 'rgba(74,222,128,0.34)');
+            root.style.setProperty('--settings-text', '#dcfce7');
+            root.style.setProperty('--settings-muted', '#86efac');
+            root.style.setProperty('--settings-accent', '#16a34a');
+            root.style.setProperty('--settings-accent-strong', '#4ade80');
+            return;
+          }
+          root.style.setProperty('--settings-bg', '#081124');
+          root.style.setProperty('--settings-card-bg', 'rgba(9,19,45,0.92)');
+          root.style.setProperty('--settings-border', 'rgba(56,114,255,0.38)');
+          root.style.setProperty('--settings-input-bg', '#0f2048');
+          root.style.setProperty('--settings-input-border', 'rgba(96,165,250,0.32)');
+          root.style.setProperty('--settings-text', '#dbeafe');
+          root.style.setProperty('--settings-muted', '#93c5fd');
+          root.style.setProperty('--settings-accent', '#2563eb');
+          root.style.setProperty('--settings-accent-strong', '#60a5fa');
+        }
+        function send(theme){
+          try{ window.parent.postMessage({type:'sterling:settings', key:'uiTheme', value:theme}, '*'); }catch(e){}
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        const currentTheme = normalizeTheme((function(){ try{ return localStorage.getItem(STORAGE_KEY_THEME); }catch(e){ return null; } })());
+        if(themeSelect){ themeSelect.value = currentTheme; }
+        applyThemeLocally(currentTheme);
+        send(currentTheme);
+        if(themeSelect){
+          themeSelect.addEventListener('change', function(){
+            const selected = normalizeTheme(themeSelect.value);
+            try{ localStorage.setItem(STORAGE_KEY_THEME, selected); }catch(e){}
+            applyThemeLocally(selected);
+            send(selected);
+            if (feedbackTimeout) {
+              clearTimeout(feedbackTimeout);
+              feedbackTimeout = null;
+            }
+            showFeedback('Saved', 'success');
+            feedbackTimeout = setTimeout(function(){ showFeedback(''); }, 1400);
+          });
+        }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_SUBMIT = 'submitOnEnter';
+        const checkbox = document.getElementById('submitOnEnterCheckbox');
+        const feedback = document.getElementById('submitOnEnterFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'submitOnEnter', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_SUBMIT); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'true'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_SUBMIT, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY = 'showRepoNameInTaskTitle';
+        const checkbox = document.getElementById('showRepoNameInTaskTitleCheckbox');
+        const feedback = document.getElementById('showRepoNameInTaskTitleFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'showRepoNameInTaskTitle', value:val}, '*'); }catch(e){} }
+        function showFeedback(message){
+          if (!feedback) return;
+          feedback.textContent = message;
+          feedback.classList.toggle('hidden', !message);
+          feedback.classList.toggle('success', message === 'Saved');
+        }
+        let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY); }catch(e){ return null; } })();
+        if (cur === null) { cur = 'true'; }
+        if (checkbox) checkbox.checked = (cur === 'true');
+        send(checkbox ? checkbox.checked : (cur === 'true'));
+        if (checkbox) checkbox.addEventListener('change', function(){
+          if (feedbackTimeout) clearTimeout(feedbackTimeout);
+          showFeedback('Saving...');
+          try{ localStorage.setItem(STORAGE_KEY, checkbox.checked ? 'true' : 'false'); }catch(e){}
+          send(checkbox.checked);
+          feedbackTimeout = setTimeout(function(){
+            showFeedback('Saved');
+            feedbackTimeout = setTimeout(function(){ showFeedback(''); }, 1400);
+          }, 300);
+        });
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_HINTS = 'showPromptHints';
+        const checkbox = document.getElementById('promptHintsCheckbox');
+        const feedback = document.getElementById('promptHintsFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'showPromptHints', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_HINTS); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'true'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_HINTS, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_ALWAYS_NEW_CHAT = 'alwaysNewChatFromMain';
+        const checkbox = document.getElementById('alwaysNewChatFromMainCheckbox');
+        const feedback = document.getElementById('alwaysNewChatFromMainFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'alwaysNewChatFromMain', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_ALWAYS_NEW_CHAT); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'true'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_ALWAYS_NEW_CHAT, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_HELP_BUTTON = 'showHelpButton';
+        const checkbox = document.getElementById('helpButtonVisibleCheckbox');
+        const feedback = document.getElementById('helpButtonVisibleFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'showHelpButton', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_HELP_BUTTON); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'true'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_HELP_BUTTON, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_QWEN_DEBUG_INFO = 'qwenShowDebugInfo';
+        const checkbox = document.getElementById('qwenShowDebugInfoCheckbox');
+        const feedback = document.getElementById('qwenShowDebugInfoFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'qwenShowDebugInfo', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_QWEN_DEBUG_INFO); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'false'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_QWEN_DEBUG_INFO, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    <script>
+    (function(){
+      try{
+        const STORAGE_KEY_DEMO_REPOS = 'showDemoRepos';
+        const checkbox = document.getElementById('showDemoReposCheckbox');
+        const feedback = document.getElementById('showDemoReposFeedback');
+        let feedbackTimeout = null;
+        function send(val){ try{ window.parent.postMessage({type:'sterling:settings', key:'showDemoRepos', value:val}, '*'); }catch(e){} }
+        function clearFeedbackTimeout(){
+          if (!feedbackTimeout) return;
+          clearTimeout(feedbackTimeout);
+          feedbackTimeout = null;
+        }
+        function showFeedback(message, type){
+          if (!feedback) return;
+          if (!message) {
+            feedback.textContent = '';
+            feedback.classList.add('hidden');
+            feedback.classList.remove('success', 'error');
+            return;
+          }
+          feedback.textContent = message;
+          feedback.classList.remove('hidden', 'success', 'error');
+          if (type === 'success') {
+            feedback.classList.add('success');
+          } else if (type === 'error') {
+            feedback.classList.add('error');
+          }
+        }
+        try{
+          let cur = (function(){ try{ return localStorage.getItem(STORAGE_KEY_DEMO_REPOS); }catch(e){ return null; } })();
+          if (cur === null) { cur = 'true'; }
+          if (checkbox) checkbox.checked = (cur === 'true');
+          send(checkbox ? checkbox.checked : (cur === 'true'));
+          if (checkbox) checkbox.addEventListener('change', function(){
+            clearFeedbackTimeout();
+            showFeedback('Saving...');
+            try{ localStorage.setItem(STORAGE_KEY_DEMO_REPOS, checkbox.checked ? 'true' : 'false'); }catch(e){}
+            send(checkbox.checked);
+            feedbackTimeout = setTimeout(function(){
+              showFeedback('Saved', 'success');
+              feedbackTimeout = null;
+            }, 300);
+          });
+        }catch(e){ /* noop */ }
+      }catch(e){ /* noop */ }
+    })();
+    </script>
+    
+</body>
+</html>

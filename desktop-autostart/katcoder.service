@@ -1,0 +1,13 @@
+[Unit]
+Description=KAT Coder in screen session "katcoder"
+
+[Service]
+Type=forking
+WorkingDirectory=%h/llama
+ExecStart=/usr/bin/screen -dmS katcoder /bin/bash -lc '%h/llama/runcommand.sh'
+ExecStop=-/usr/bin/screen -S katcoder -X quit
+RemainAfterExit=yes
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

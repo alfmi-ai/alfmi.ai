@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBay Business Policies</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .policies-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+    .policies-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .policy-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 1.5rem; }
+    .policy-card { padding: 1.25rem; border: 1px solid var(--surface-border, #ccc); border-radius: 12px; background: var(--surface, #fff); }
+    .policy-card h2 { margin-top: 0; }
+    .policy-list { padding-left: 1.25rem; }
+    .policy-list li { margin: .75rem 0; overflow-wrap: anywhere; }
+    .policy-id { display: block; font-family: monospace; color: var(--text-muted, #666); }
+    .policy-actions { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .policy-actions input { min-width: 12rem; flex: 1; }
+    .status { min-height: 1.5rem; }
+    .status.error { color: #c33; }
+    .env-help { margin-top: 2rem; padding: 1rem; border-radius: 10px; background: var(--surface, #fff); }
+    .env-help code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main class="policies-page">
+    <header class="policies-header">
+      <div>
+        <a href="/ebay/utilities">&larr; Back to eBay Utilities</a>
+        <h1>eBay Business Policies</h1>
+      </div>
+      <button id="refreshPolicies" type="button">Refresh all</button>
+    </header>
+    <p>Policies are loaded from the Sell Account API for the configured marketplace. Reuse a suitable existing ID before creating a duplicate.</p>
+    <p id="pageStatus" class="status" role="status" aria-live="polite"></p>
+    <div id="policyGrid" class="policy-grid"></div>
+    <aside class="env-help">
+      <strong>Next step:</strong> copy the chosen IDs into
+      <code>EBAY_FULFILLMENT_POLICY_ID</code>, <code>EBAY_PAYMENT_POLICY_ID</code>, and
+      <code>EBAY_RETURN_POLICY_ID</code>, then restart Aurora.
+    </aside>
+  </main>
+  <script src="/session.js"></script>
+  <script>
+    const definitions = {
+      fulfillment: { title: 'Fulfillment', collection: 'fulfillmentPolicies', id: 'fulfillmentPolicyId', env: 'EBAY_FULFILLMENT_POLICY_ID', defaultName: 'USPS Ground Advantage Free', description: 'Creates free domestic USPS shipping with one business day handling.' },
+      payment: { title: 'Payment', collection: 'paymentPolicies', id: 'paymentPolicyId', env: 'EBAY_PAYMENT_POLICY_ID', defaultName: 'Managed Payments', description: 'Create only if eBay has not already supplied a usable managed-payment policy.' },
+      return: { title: 'Return', collection: 'returnPolicies', id: 'returnPolicyId', env: 'EBAY_RETURN_POLICY_ID', defaultName: 'No Returns', description: 'Creates a policy with returnsAccepted set to false.' }
+    };
+    const grid = document.getElementById('policyGrid');
+    const pageStatus = document.getElementById('pageStatus');
+    const refreshButton = document.getElementById('refreshPolicies');
+
+    function cardFor(type) {
+      const definition = definitions[type];
+      const card = document.createElement('section');
+      card.className = 'policy-card';
+      card.dataset.type = type;
+      const title = document.createElement('h2');
+      title.textContent = `${definition.title} policies`;
+      const description = document.createElement('p');
+      description.textContent = definition.description;
+      const list = document.createElement('ul');
+      list.className = 'policy-list';
+      const status = document.createElement('p');
+      status.className = 'status';
+      status.setAttribute('role', 'status');
+      const actions = document.createElement('form');
+      actions.className = 'policy-actions';
+      const input = document.createElement('input');
+      input.required = true;
+      input.maxLength = 64;
+      input.value = definition.defaultName;
+      input.setAttribute('aria-label', `${definition.title} policy name`);
+      const button = document.createElement('button');
+      button.type = 'submit';
+      button.textContent = `Create ${definition.title}`;
+      actions.append(input, button);
+      actions.addEventListener('submit', event => createPolicy(event, type, input, button, status));
+      card.append(title, description, list, status, actions);
+      return card;
+    }
+
+    function renderPolicies(type, payload) {
+      const definition = definitions[type];
+      const list = grid.querySelector(`[data-type="${type}"] .policy-list`);
+      const policies = Array.isArray(payload[definition.collection]) ? payload[definition.collection] : [];
+      list.replaceChildren();
+      if (!policies.length) {
+        const item = document.createElement('li');
+        item.textContent = 'No policies found.';
+        list.appendChild(item);
+        return;
+      }
+      for (const policy of policies) {
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        name.textContent = policy.name || 'Unnamed policy';
+        const id = document.createElement('span');
+        id.className = 'policy-id';
+        id.textContent = `${definition.env}=${policy[definition.id] || 'ID unavailable'}`;
+        item.append(name, id);
+        list.appendChild(item);
+      }
+    }
+
+    async function loadType(type) {
+      const card = grid.querySelector(`[data-type="${type}"]`);
+      const status = card.querySelector('.status');
+      status.className = 'status';
+      status.textContent = 'Loading…';
+      try {
+        const response = await fetch(`/api/ebay/policies/${type}`, { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        renderPolicies(type, payload);
+        status.textContent = 'Loaded.';
+        return true;
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = `Unable to load: ${error.message}`;
+        return false;
+      }
+    }
+
+    async function loadPolicies() {
+      refreshButton.disabled = true;
+      pageStatus.textContent = 'Loading business policies…';
+      const results = await Promise.all(Object.keys(definitions).map(loadType));
+      pageStatus.textContent = results.every(Boolean) ? 'All policies loaded.' : 'Some policies could not be loaded.';
+      refreshButton.disabled = false;
+    }
+
+    async function createPolicy(event, type, input, button, status) {
+      event.preventDefault();
+      button.disabled = true;
+      status.className = 'status';
+      status.textContent = 'Creating…';
+      try {
+        const response = await fetch(`/api/ebay/policies/${type}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name: input.value })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        status.textContent = 'Policy created. Reloading list…';
+        await loadType(type);
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = `Unable to create: ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    for (const type of Object.keys(definitions)) grid.appendChild(cardFor(type));
+    refreshButton.addEventListener('click', loadPolicies);
+    loadPolicies();
+  </script>
+</body>
+</html>

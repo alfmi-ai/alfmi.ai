@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBay Utilities</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .utilities-page { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+    .utility-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .utility-card { display: block; padding: 1.5rem; border: 1px solid var(--surface-border, #ccc); border-radius: 14px; background: var(--surface, #fff); color: inherit; text-decoration: none; }
+    .utility-card:hover, .utility-card:focus-visible { border-color: var(--accent, #7c3aed); transform: translateY(-2px); }
+    .utility-card h2 { margin-top: 0; }
+    .utility-card p { margin-bottom: 0; color: var(--text-muted, #666); }
+    .token-card { margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--surface-border, #ccc); border-radius: 14px; background: var(--surface, #fff); }
+    .token-card h2 { margin-top: 0; }
+    .token-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+    .token-form label { flex: 1 1 520px; display: grid; gap: 0.4rem; font-weight: 600; }
+    .token-form input { width: 100%; box-sizing: border-box; padding: 0.7rem; }
+    .token-form button { padding: 0.75rem 1rem; cursor: pointer; }
+    #tokenStatus { min-height: 1.25rem; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main class="utilities-page">
+    <a href="/">&larr; Back to Aurora</a>
+    <h1>eBay Utilities</h1>
+    <p>Inspect the eBay configuration used by Aurora.</p>
+    <section class="token-card" aria-labelledby="tokenHeading">
+      <h2 id="tokenHeading">Update OAuth Token</h2>
+      <p>Save a new eBay user token to Aurora's <code>.env</code> file and use it immediately without restarting the server.</p>
+      <form id="ebayTokenForm" class="token-form">
+        <label for="ebayOauthToken">EBAY_OAUTH_TOKEN
+          <input id="ebayOauthToken" name="token" type="password" autocomplete="off" required placeholder="Paste the new eBay OAuth token">
+        </label>
+        <button id="updateTokenButton" type="submit">Update token</button>
+      </form>
+      <p id="tokenStatus" role="status" aria-live="polite"></p>
+    </section>
+    <div class="utility-grid">
+      <a class="utility-card" href="/ebay/listings">
+        <h2>Listing Titles</h2>
+        <p>Load every eBay offer title and save the complete listing data as JSON.</p>
+      </a>
+      <a class="utility-card" href="/ebay/taxonomy">
+        <h2>Taxonomy Check</h2>
+        <p>Check whether US category-tree categories are leaves and review their required item specifics.</p>
+      </a>
+      <a class="utility-card" href="/ebay/locations">
+        <h2>Inventory Locations</h2>
+        <p>View the inventory locations available to the configured eBay account.</p>
+      </a>
+      <a class="utility-card" href="/ebay/policies">
+        <h2>Business Policies</h2>
+        <p>List fulfillment, payment, and return policies, and create Aurora's recommended defaults.</p>
+      </a>
+    </div>
+  </main>
+  <script src="/session.js"></script>
+  <script>
+    const tokenForm = document.getElementById('ebayTokenForm');
+    const tokenInput = document.getElementById('ebayOauthToken');
+    const tokenButton = document.getElementById('updateTokenButton');
+    const tokenStatus = document.getElementById('tokenStatus');
+
+    tokenForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      tokenButton.disabled = true;
+      tokenStatus.textContent = 'Updating token…';
+      try {
+        const response = await fetch('/api/ebay/oauth-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ token: tokenInput.value })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Unable to update the token.');
+        tokenInput.value = '';
+        tokenStatus.textContent = payload.message;
+      } catch (error) {
+        tokenStatus.textContent = error.message;
+      } finally {
+        tokenButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

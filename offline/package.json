@@ -1,0 +1,12 @@
+{
+  "name": "alfmir-offline-splash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static IPFS splash page for alfmi.ai",
+  "scripts": {
+    "build:ipfs": "node scripts/build-ipfs.js",
+    "ipfs:prepare": "node scripts/build-ipfs.js",
+    "ipfs:publish": "./ipfs_publish.sh",
+    "ipfs:update": "./ipfs_update.sh"
+  }
+}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBay Taxonomy Check</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .taxonomy-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+    .taxonomy-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .check-form { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; margin: 1.5rem 0; }
+    .check-form label { display: grid; gap: .35rem; font-weight: 700; }
+    .check-form input { min-width: 13rem; padding: .65rem; }
+    .status { min-height: 1.5rem; }
+    .status.error, .not-leaf { color: #c33; }
+    .leaf { color: #16803a; }
+    .summary { padding: 1rem; border: 1px solid var(--surface-border, #ccc); border-radius: 10px; background: var(--surface, #fff); }
+    .aspect-table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--surface, #fff); }
+    .aspect-table th, .aspect-table td { padding: .7rem; border: 1px solid var(--surface-border, #ccc); text-align: left; vertical-align: top; }
+    .aspect-table td { overflow-wrap: anywhere; }
+    .required { font-weight: 700; }
+    .leaf-options { margin: 1.5rem 0; }
+    .leaf-filter { box-sizing: border-box; width: 100%; max-width: 32rem; padding: .65rem; }
+    .leaf-list { display: grid; gap: .55rem; max-height: 28rem; overflow: auto; padding: 0; list-style: none; }
+    .leaf-list li { display: grid; grid-template-columns: minmax(12rem, auto) 1fr; align-items: center; gap: .75rem; padding: .65rem; border: 1px solid var(--surface-border, #ccc); border-radius: 8px; }
+    .leaf-list button { text-align: left; }
+    .category-path { overflow-wrap: anywhere; color: var(--text-muted, #666); font-size: .9rem; }
+    details { margin-top: 1.5rem; }
+    pre { max-height: 28rem; overflow: auto; padding: 1rem; border-radius: 8px; background: #111827; color: #e5e7eb; }
+  </style>
+</head>
+<body>
+  <main class="taxonomy-page">
+    <nav class="taxonomy-nav" aria-label="Breadcrumb">
+      <a href="/">Aurora</a>
+      <a href="/ebay/utilities">eBay Utilities</a>
+    </nav>
+    <h1>eBay Taxonomy Check</h1>
+    <p>Load the complete category tree for the configured marketplace without using category IDs from <code>.env</code>, or inspect one category's item specifics.</p>
+    <form id="taxonomyForm" class="check-form">
+      <label for="categoryId">Category ID
+        <input id="categoryId" name="categoryId" value="15724" inputmode="numeric" pattern="[0-9]+" required>
+      </label>
+      <button id="checkCategory" type="submit">Check category</button>
+      <button id="loadFullTree" type="button">List full category tree</button>
+      <button id="checkConfiguredCategory" type="button">Check configured listing category</button>
+      <button class="example-category" type="button" data-category-id="15724">Use 15724</button>
+      <button class="example-category" type="button" data-category-id="15709">Use 15709</button>
+    </form>
+    <p id="taxonomyStatus" class="status" role="status" aria-live="polite"></p>
+    <section id="taxonomyResults" hidden>
+      <div id="categorySummary" class="summary"></div>
+      <section id="leafOptions" class="leaf-options" hidden>
+        <h2 id="categoryListHeading">Available leaf categories</h2>
+        <p id="leafSummary"></p>
+        <label for="leafFilter">Filter leaf categories</label><br>
+        <input id="leafFilter" class="leaf-filter" type="search" placeholder="Search by name, ID, or category path">
+        <ul id="leafList" class="leaf-list"></ul>
+      </section>
+      <h2>Item specifics</h2>
+      <p id="aspectSummary"></p>
+      <div style="overflow-x:auto">
+        <table class="aspect-table">
+          <thead><tr><th>Name</th><th>Required</th><th>Usage</th><th>Allowed values</th></tr></thead>
+          <tbody id="aspectRows"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Full taxonomy JSON</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </section>
+  </main>
+  <script src="/session.js"></script>
+  <script>
+    const form = document.getElementById('taxonomyForm');
+    const input = document.getElementById('categoryId');
+    const submit = document.getElementById('checkCategory');
+    const configuredSubmit = document.getElementById('checkConfiguredCategory');
+    const fullTreeSubmit = document.getElementById('loadFullTree');
+    const status = document.getElementById('taxonomyStatus');
+    const results = document.getElementById('taxonomyResults');
+    const summary = document.getElementById('categorySummary');
+    const aspectSummary = document.getElementById('aspectSummary');
+    const leafOptions = document.getElementById('leafOptions');
+    const categoryListHeading = document.getElementById('categoryListHeading');
+    const leafSummary = document.getElementById('leafSummary');
+    const leafFilter = document.getElementById('leafFilter');
+    const leafList = document.getElementById('leafList');
+    const rows = document.getElementById('aspectRows');
+    const rawJson = document.getElementById('rawJson');
+
+    function aspectName(aspect) {
+      return aspect.localizedAspectName || aspect.name || 'Unnamed aspect';
+    }
+
+    function render(payload) {
+      results.hidden = false;
+      summary.replaceChildren();
+      const heading = document.createElement('strong');
+      heading.textContent = `Category ${payload.categoryId} (tree ${payload.categoryTreeId}): `;
+      const leafResult = document.createElement('span');
+      leafResult.className = payload.isLeaf ? 'leaf' : 'not-leaf';
+      leafResult.textContent = payload.isLeaf ? 'Valid leaf category' : 'Not a leaf category — do not use for a listing';
+      summary.append(heading, leafResult);
+
+      const aspects = Array.isArray(payload.aspects) ? payload.aspects : [];
+      const leafCategories = Array.isArray(payload.leafCategories) ? payload.leafCategories : [];
+      leafOptions.hidden = leafCategories.length === 0;
+      categoryListHeading.textContent = 'Available leaf categories';
+      leafList.replaceChildren();
+      leafFilter.value = '';
+      if (leafCategories.length) {
+        leafSummary.textContent = `${leafCategories.length} leaf categories found. Choose one to load its item specifics:`;
+        for (const category of leafCategories) {
+          const item = document.createElement('li');
+          item.dataset.search = `${category.categoryName} ${category.categoryId} ${category.categoryPath || ''}`.toLowerCase();
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = `${category.categoryName} (${category.categoryId})`;
+          button.addEventListener('click', () => {
+            input.value = category.categoryId;
+            checkCategory(category.categoryId);
+          });
+          const path = document.createElement('span');
+          path.className = 'category-path';
+          path.textContent = category.categoryPath || category.categoryName;
+          item.append(button, path);
+          leafList.appendChild(item);
+        }
+      }
+      const requiredCount = aspects.filter(aspect => aspect.aspectConstraint?.aspectRequired === true).length;
+      aspectSummary.textContent = payload.isLeaf
+        ? `${aspects.length} item specific${aspects.length === 1 ? '' : 's'}; ${requiredCount} required.`
+        : 'Item specifics become available after you select a leaf category.';
+      rows.replaceChildren();
+      for (const aspect of aspects) {
+        const row = document.createElement('tr');
+        const required = aspect.aspectConstraint?.aspectRequired === true;
+        const values = (aspect.aspectValues || []).map(value => value.localizedValue || value.value).filter(Boolean);
+        const cells = [aspectName(aspect), required ? 'Yes' : 'No', aspect.aspectConstraint?.aspectUsage || '—', values.join(', ') || '—'];
+        for (const value of cells) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+        if (required) row.className = 'required';
+        rows.appendChild(row);
+      }
+      rawJson.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function renderTree(payload) {
+      results.hidden = false;
+      summary.textContent = `${payload.matches.length} categories loaded from ${payload.marketplaceId} tree ${payload.categoryTreeId}.`;
+      leafOptions.hidden = false;
+      categoryListHeading.textContent = 'Full category tree';
+      leafSummary.textContent = 'The complete tree is shown in hierarchy order. Filter by name, ID, or full path:';
+      leafFilter.value = '';
+      leafList.replaceChildren();
+      for (const category of payload.matches) {
+        const item = document.createElement('li');
+        item.dataset.search = `${category.categoryName} ${category.categoryId} ${category.categoryPath}`.toLowerCase();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `${'— '.repeat(category.depth)}${category.categoryName} (${category.categoryId})${category.isLeaf ? '' : ' [parent]'}`;
+        button.addEventListener('click', () => {
+          input.value = category.categoryId;
+          checkCategory(category.categoryId);
+        });
+        const path = document.createElement('span');
+        path.className = 'category-path';
+        path.textContent = category.categoryPath;
+        item.append(button, path);
+        leafList.appendChild(item);
+      }
+      aspectSummary.textContent = 'Select a category to load its item specifics.';
+      rows.replaceChildren();
+      rawJson.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function loadFullTree() {
+      submit.disabled = true;
+      configuredSubmit.disabled = true;
+      fullTreeSubmit.disabled = true;
+      results.hidden = true;
+      status.className = 'status';
+      status.textContent = 'Loading the complete eBay category tree…';
+      try {
+        const response = await fetch('/api/ebay/search-categories', { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        renderTree(payload);
+        status.textContent = 'Complete category tree loaded.';
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = `Unable to load category tree: ${error.message}`;
+      } finally {
+        submit.disabled = false;
+        configuredSubmit.disabled = false;
+        fullTreeSubmit.disabled = false;
+      }
+    }
+
+    async function checkCategory(categoryId) {
+      submit.disabled = true;
+      configuredSubmit.disabled = true;
+      fullTreeSubmit.disabled = true;
+      results.hidden = true;
+      status.className = 'status';
+      status.textContent = categoryId ? `Checking category ${categoryId}…` : 'Checking configured listing category…';
+      try {
+        const endpoint = categoryId
+          ? `/api/ebay/taxonomy/${encodeURIComponent(categoryId)}`
+          : '/api/ebay/taxonomy';
+        const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        input.value = payload.categoryId;
+        render(payload);
+        status.textContent = 'Taxonomy details loaded.';
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = `Unable to check category: ${error.message}`;
+      } finally {
+        submit.disabled = false;
+        configuredSubmit.disabled = false;
+        fullTreeSubmit.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (form.reportValidity()) checkCategory(input.value.trim());
+    });
+    document.querySelectorAll('.example-category').forEach(button => {
+      button.addEventListener('click', () => {
+        input.value = button.dataset.categoryId;
+        checkCategory(input.value);
+      });
+    });
+    configuredSubmit.addEventListener('click', () => checkCategory());
+    fullTreeSubmit.addEventListener('click', loadFullTree);
+    leafFilter.addEventListener('input', () => {
+      const query = leafFilter.value.trim().toLowerCase();
+      for (const item of leafList.children) item.hidden = !item.dataset.search.includes(query);
+    });
+
+    loadFullTree();
+  </script>
+</body>
+</html>

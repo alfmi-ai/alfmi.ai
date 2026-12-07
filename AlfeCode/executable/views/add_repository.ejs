@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Alfmi.ai - Add Repository</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        :root {
+            color-scheme: dark;
+            --nexum-bg-outer: #050713;
+            --nexum-bg-inner: #111528;
+            --nexum-panel: rgba(15, 20, 38, 0.85);
+            --nexum-card: rgba(22, 28, 52, 0.92);
+            --nexum-border: rgba(124, 144, 196, 0.22);
+            --nexum-text: #e2e8f0;
+            --nexum-muted: #94a3b8;
+            --nexum-accent: #7c3aed;
+            --nexum-accent-soft: rgba(124, 58, 237, 0.28);
+            --nexum-accent-bright: #8b5cf6;
+            --accent: #1d4ed8;
+            --accent-strong: #3b82f6;
+            --accent-rgb: 29, 78, 216;
+            --accent-strong-rgb: 59, 130, 246;
+            --shadow-strong: 0 32px 68px rgba(3, 7, 18, 0.65);
+            --shadow-soft: 0 24px 48px rgba(7, 11, 25, 0.4);
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 48px 24px;
+            background: linear-gradient(135deg, var(--nexum-bg-outer), var(--nexum-bg-inner));
+            color: var(--nexum-text);
+            min-height: 100vh;
+        }
+        .page {
+            max-width: 860px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        header {
+            padding: 24px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(17,24,39,0.8), rgba(17,24,39,0.6));
+            border: 1px solid var(--nexum-border);
+            box-shadow: var(--shadow-soft);
+        }
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 1.9rem;
+        }
+        header p {
+            margin: 0;
+            color: var(--nexum-muted);
+            line-height: 1.5;
+        }
+        .card {
+            padding: 24px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.78));
+            border: 1px solid var(--nexum-border);
+            box-shadow: var(--shadow-strong);
+        }
+        .meta {
+            margin: 0 0 18px;
+            color: var(--nexum-muted);
+            font-size: 0.95rem;
+        }
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .meta-row .meta {
+            margin: 0;
+        }
+        .meta-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--nexum-muted);
+            font-size: 0.95rem;
+        }
+        .alert {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(127, 29, 29, 0.2);
+            color: #fecaca;
+            margin-bottom: 18px;
+        }
+        .alert.alert-ssh-warning {
+            border-color: rgba(251, 146, 60, 0.5);
+            background: rgba(251, 146, 60, 0.18);
+            color: #fed7aa;
+        }
+        .ssh-card {
+            border-radius: 14px;
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            background: rgba(30, 27, 75, 0.35);
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        .ssh-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+        }
+        .ssh-card p {
+            margin: 0 0 12px;
+            color: var(--nexum-muted);
+        }
+        .ssh-key-output {
+            width: 100%;
+            min-height: 88px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--nexum-text);
+            font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+            font-size: 0.78rem;
+            white-space: nowrap;
+            overflow-x: auto;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .ssh-status {
+            font-size: 0.9rem;
+            color: var(--nexum-muted);
+            margin-top: 8px;
+        }
+        .ssh-copy-status {
+            font-size: 0.9rem;
+            color: var(--nexum-muted);
+            margin-top: 8px;
+        }
+        .ssh-copy-status.is-success {
+            color: #22c55e;
+            background-image: linear-gradient(90deg, #bbf7d0 0%, #4ade80 45%, #22c55e 100%);
+            background-size: 200% 100%;
+            background-position: 0% 50%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: ssh-copy-success-shift 2s ease-out forwards;
+        }
+        .ssh-copy-status.is-error {
+            color: #f87171;
+        }
+        @keyframes ssh-copy-success-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+            70% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 100% 50%;
+                background-image: linear-gradient(90deg, #22c55e 0%, #22c55e 100%);
+            }
+        }
+        .ssh-status .ssh-link {
+            color: #22d3ee;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .ssh-status .ssh-link:hover,
+        .ssh-status .ssh-link:focus {
+            color: #67e8f9;
+            text-decoration: underline;
+        }
+        form label {
+            font-weight: 600;
+        }
+        .inline-edit-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .inline-edit-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .inline-edit-value {
+            font-weight: 500;
+        }
+        .inline-edit-value.placeholder {
+            color: var(--nexum-muted);
+            font-style: italic;
+            font-weight: 400;
+        }
+        .inline-edit-input {
+            margin-top: 8px;
+        }
+        .icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--nexum-border);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--nexum-text);
+            cursor: pointer;
+        }
+        .icon-button:hover {
+            background: rgba(30, 41, 59, 0.75);
+        }
+        .is-hidden {
+            display: none;
+        }
+        .connect-options {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .connect-options button {
+            min-width: 240px;
+            justify-content: center;
+        }
+        .placeholder-message {
+            margin: 0;
+            color: var(--nexum-muted);
+            line-height: 1.5;
+        }
+        #connectSshButton {
+            background: rgba(49, 35, 120, 0.5);
+            border: 1px solid rgba(129, 140, 248, 0.7);
+            color: #ddd6fe;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        #connectSshButton:hover,
+        #connectSshButton:focus-visible {
+            background: rgba(67, 47, 163, 0.55);
+            border-color: rgba(167, 139, 250, 0.9);
+            color: #ede9fe;
+        }
+        form input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 6px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--nexum-text);
+            font-size: 0.95rem;
+        }
+        form input[type="text"]::placeholder {
+            color: rgba(148, 163, 184, 0.7);
+        }
+        form small {
+            display: block;
+            margin-top: 8px;
+            color: var(--nexum-muted);
+            line-height: 1.4;
+        }
+        .field {
+            margin-bottom: 20px;
+        }
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        button,
+        .button-link,
+        .github-link-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        button.secondary {
+            background: rgba(17,24,39,0.65);
+            border: 1px solid var(--nexum-border);
+            color: var(--nexum-text);
+        }
+        button.secondary:hover,
+        .button-link.secondary:hover {
+            background: rgba(17,24,39,0.85);
+            color: #fff;
+        }
+        footer {
+            display: flex;
+            justify-content: flex-start;
+        }
+        footer a {
+            color: var(--nexum-accent-bright);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        .logged-out-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .logged-out-message {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .refresh-icon {
+            margin-right: 8px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .refresh-icon.is-spinning {
+            animation: refresh-spin 0.9s linear infinite;
+        }
+        @keyframes refresh-spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        (function(){
+            var UI_THEME_STORAGE_KEY = 'sterlingUiTheme';
+            var DEFAULT_UI_THEME = 'blue';
+            var UI_THEMES = {
+                blue: { '--accent': '#1d4ed8', '--accent-strong': '#3b82f6', '--accent-rgb': '29, 78, 216', '--accent-strong-rgb': '59, 130, 246' },
+                'dark-nexum-purple': { '--accent': '#7c3aed', '--accent-strong': '#8b5cf6', '--accent-rgb': '124, 58, 237', '--accent-strong-rgb': '139, 92, 246' },
+                green: { '--accent': '#16a34a', '--accent-strong': '#22c55e', '--accent-rgb': '22, 163, 74', '--accent-strong-rgb': '34, 197, 94' },
+            };
+            var normalized = (localStorage.getItem(UI_THEME_STORAGE_KEY) || '').toString().trim().toLowerCase();
+            if (!Object.prototype.hasOwnProperty.call(UI_THEMES, normalized)) normalized = DEFAULT_UI_THEME;
+            var root = document.documentElement;
+            Object.entries(UI_THEMES[normalized]).forEach(function(entry){
+                root.style.setProperty(entry[0], entry[1]);
+            });
+        })();
+    </script>
+    <%- include('partials/session_banner') %>
+    <div class="page">
+        <% const isSshAuthError = cloneError === "Git SSH authentication failed. Add a Git SSH key to continue cloning."; %>
+        <% if (showLoggedOutMessage || showSubscribeMessage) { %>
+            <div class="card logged-out-card">
+                <% if (showSubscribeMessage) { %>
+                    <p class="logged-out-message">Subscribe or Download to connect Git repositories.</p>
+                    <div class="button-row">
+                        <a class="button-link" id="subscribeLink" href="/agent/settings" role="button">Subscribe</a>
+                        <a class="github-link-button" href="https://github.com/alfmi-ai/alfmi.ai" target="_blank" rel="noopener noreferrer" title="Open Alfmi.ai on GitHub" aria-label="Open Alfmi.ai on GitHub">
+                            Download on GitHub
+                            <span aria-hidden="true" class="github-link-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.49 7.49 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+                            </span>
+                        </a>
+                    </div>
+                <% } else { %>
+                    <p class="logged-out-message">Log in or Download to connect Git repositories.</p>
+                    <div class="button-row">
+                        <% if (accountsEnabled) { %>
+                            <a class="button-link" id="loggedOutAuthLink" href="/" role="button">Sign Up / Log In</a>
+                        <% } %>
+                        <a class="github-link-button" href="https://github.com/alfmi-ai/alfmi.ai" target="_blank" rel="noopener noreferrer" title="Open Alfmi.ai on GitHub" aria-label="Open Alfmi.ai on GitHub">
+                            Download on GitHub
+                            <span aria-hidden="true" class="github-link-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.49 7.49 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+                            </span>
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        <% } else { %>
+            <header>
+                <h1>Connect Git Repository</h1>
+            </header>
+
+            <% const showSshFormInitially = Boolean(cloneError || sshKeyRequired || gitRepoURLValue || repoNameValue); %>
+            <div class="card">
+                <div id="repoConnectSelector" class="connect-options <%= showSshFormInitially ? 'is-hidden' : '' %>">
+                    <button type="button" id="connectGithubButton">Connect to GitHub</button>
+                    <button type="button" class="secondary" id="connectSshButton">Connect with Git SSH URL</button>
+                </div>
+
+                <div id="githubPlaceholder" class="is-hidden">
+                    <p class="placeholder-message">GitHub connect implemented soon.</p>
+                </div>
+
+                <form action="/repositories/add" method="POST" id="addRepoForm" class="<%= showSshFormInitially ? '' : 'is-hidden' %>">
+                    <div class="meta-row">
+                        <% if (showCreateRepoLink) { %>
+                            <div class="meta-action">
+                                <span>Or</span>
+                                <a class="button-link secondary" href="/repositories/new-default">Create a New Repository</a>
+                            </div>
+                        <% } %>
+                    </div>
+                    <% if (cloneError) { %>
+                        <div class="alert <%= isSshAuthError ? 'alert-ssh-warning' : '' %>"><%= cloneError %></div>
+                    <% } %>
+                    <% if (sshKeyRequired) { %>
+                        <div class="ssh-card">
+                            <h3>Copy Git SSH public key</h3>
+                            <p>Copy the key below and add it to your Git host. Then click Connect Repository below to continue.</p>
+                            <div class="button-row">
+                                <button type="button" id="copySshKey" disabled>Copy key</button>
+                            </div>
+                            <div class="ssh-copy-status" id="sshCopyStatus" aria-live="polite"></div>
+                            <textarea
+                                class="ssh-key-output"
+                                id="sshPublicKey"
+                                readonly
+                                placeholder="Your public key will appear here after generation."
+                            ></textarea>
+                            <div class="ssh-status" id="sshKeyStatus">
+                                Generating SSH key... For GitHub, paste the key here:
+                                <a
+                                    class="ssh-link"
+                                    id="githubKeyLink"
+                                    href="https://github.com/settings/keys"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >https://github.com/settings/keys</a>
+                                <br>
+                                Need help?
+                                <a
+                                    class="ssh-link"
+                                    href="/support?disableBack=true&category=git"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >Click here for support.</a>
+                            </div>
+                        </div>
+                    <% } %>
+                    <div class="field">
+                        <label for="gitRepoURL">Git repository URL:</label>
+                        <input
+                            type="text"
+                            id="gitRepoURL"
+                            name="gitRepoURL"
+                            placeholder="git@github.com:example-org/example-repo.git"
+                            value="<%= gitRepoURLValue || '' %>"
+                            <%= isSshAuthError ? 'readonly' : '' %>
+                        >
+                        <% if (!isSshAuthError) { %>
+                            <small>Accepted formats include SSH, HTTPS, and git+ssh URLs (e.g. git@github.com:example-org/example-repo.git, https://github.com/example-org/example-repo.git, git+ssh://git@github.com/example-org/example-repo.git).</small>
+                        <% } %>
+                    </div>
+
+                    <div class="field">
+                        <div class="inline-edit-row">
+                            <label for="repoName">Project name:</label>
+                            <div class="inline-edit-display" id="repoNameDisplay">
+                                <span class="inline-edit-value" id="repoNameValue"></span>
+                                <button
+                                    type="button"
+                                    class="icon-button <%= isSshAuthError ? 'is-hidden' : '' %>"
+                                    id="editRepoName"
+                                    aria-label="Edit project name"
+                                >
+                                    <span aria-hidden="true">✎</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input
+                            type="text"
+                            id="repoName"
+                            name="repoName"
+                            value="<%= repoNameValue || '' %>"
+                            class="inline-edit-input is-hidden"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <div class="button-row">
+                            <button type="submit">
+                                <% if (isSshAuthError) { %>
+                                    <span class="refresh-icon" aria-hidden="true">⟳</span>
+                                    Connect Repository
+                                <% } else { %>
+                                    Connect Repository
+                                <% } %>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <footer>
+            </footer>
+        <% } %>
+    </div>
+
+    <script>
+        function requestAuthModal(preferredStep = 'signup') {
+            const normalizedStep = preferredStep === 'login' ? 'login' : 'signup';
+            let opened = false;
+
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.alfeOpenAuthModal === 'function') {
+                    window.parent.alfeOpenAuthModal(normalizedStep);
+                    opened = true;
+                }
+            } catch (error) {
+                opened = false;
+            }
+
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(
+                        { type: 'sterling:settings', key: 'openAuthModal', value: normalizedStep },
+                        '*',
+                    );
+                    opened = true;
+                } catch (error) {
+                    console.warn('Failed to notify parent to open auth modal from add repository modal.', error);
+                }
+            }
+
+            if (!opened) {
+                try {
+                    if (typeof window.alfeOpenAuthModal === 'function') {
+                        window.alfeOpenAuthModal(normalizedStep);
+                        opened = true;
+                    }
+                } catch (error) {
+                    opened = false;
+                }
+            }
+
+            return opened;
+        }
+
+        function requestParentAuthModal(preferredStep = 'signup') {
+            return requestAuthModal(preferredStep);
+        }
+
+        function requestSubscribeModal() {
+            let opened = false;
+
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.alfeOpenSubscribeModal === 'function') {
+                    window.parent.alfeOpenSubscribeModal({ closeRepoAddFirst: true });
+                    opened = true;
+                }
+            } catch (error) {
+                opened = false;
+            }
+
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(
+                        {
+                            type: 'sterling:settings',
+                            key: 'openSubscribeModal',
+                            value: { closeRepoAddFirst: true },
+                        },
+                        '*',
+                    );
+                    opened = true;
+                } catch (error) {
+                    console.warn('Failed to notify parent to open subscribe modal from add repository modal.', error);
+                }
+            }
+
+            if (!opened) {
+                try {
+                    if (typeof window.alfeOpenSubscribeModal === 'function') {
+                        window.alfeOpenSubscribeModal({ closeRepoAddFirst: true });
+                        opened = true;
+                    }
+                } catch (error) {
+                    opened = false;
+                }
+            }
+
+            return opened;
+        }
+
+        function requestParentSubscribeModal() {
+            return requestSubscribeModal();
+        }
+
+        const loggedOutAuthLink = document.getElementById('loggedOutAuthLink');
+        if (loggedOutAuthLink) {
+            loggedOutAuthLink.addEventListener('click', (event) => {
+                if (window.self === window.top) {
+                    return;
+                }
+                event.preventDefault();
+                requestParentAuthModal('signup');
+            });
+        }
+
+        const subscribeLink = document.getElementById('subscribeLink');
+        if (subscribeLink) {
+            subscribeLink.addEventListener('click', (event) => {
+                if (window.self === window.top) {
+                    return;
+                }
+                event.preventDefault();
+                requestParentSubscribeModal();
+            });
+        }
+
+        const addRepoForm = document.getElementById('addRepoForm');
+        const connectSelector = document.getElementById('repoConnectSelector');
+        const githubPlaceholder = document.getElementById('githubPlaceholder');
+        const connectSshButton = document.getElementById('connectSshButton');
+        const connectGithubButton = document.getElementById('connectGithubButton');
+
+        const showSshForm = () => {
+            if (connectSelector) {
+                connectSelector.classList.add('is-hidden');
+            }
+            if (githubPlaceholder) {
+                githubPlaceholder.classList.add('is-hidden');
+            }
+            if (addRepoForm) {
+                addRepoForm.classList.remove('is-hidden');
+            }
+        };
+
+        const showGithubPlaceholder = () => {
+            if (connectSelector) {
+                connectSelector.classList.add('is-hidden');
+            }
+            if (githubPlaceholder) {
+                githubPlaceholder.classList.remove('is-hidden');
+            }
+            if (addRepoForm) {
+                addRepoForm.classList.add('is-hidden');
+            }
+        };
+
+        if (connectSshButton) {
+            connectSshButton.addEventListener('click', () => {
+                showSshForm();
+            });
+        }
+
+        if (connectGithubButton) {
+            connectGithubButton.addEventListener('click', () => {
+                showGithubPlaceholder();
+            });
+        }
+
+        if (addRepoForm) {
+            const repoNameInput = document.getElementById('repoName');
+            const gitRepoURLInput = document.getElementById('gitRepoURL');
+            const repoNameDisplay = document.getElementById('repoNameDisplay');
+            const repoNameValue = document.getElementById('repoNameValue');
+            const editRepoNameButton = document.getElementById('editRepoName');
+            const copySshKeyButton = document.getElementById('copySshKey');
+            const sshPublicKeyField = document.getElementById('sshPublicKey');
+            const sshKeyStatus = document.getElementById('sshKeyStatus');
+            const sshCopyStatus = document.getElementById('sshCopyStatus');
+            const refreshIcon = addRepoForm.querySelector('.refresh-icon');
+            const githubKeyLinkHtml = '<a class="ssh-link" href="https://github.com/settings/keys" target="_blank" rel="noopener noreferrer">https://github.com/settings/keys</a>';
+            const supportLinkHtml = '<a class="ssh-link" href="/support?disableBack=true&category=git" target="_blank" rel="noopener noreferrer">Click here for support.</a>';
+            const shouldResetInputs = <%= cloneError ? 'false' : 'true' %>;
+            const isSshAuthError = <%= isSshAuthError ? 'true' : 'false' %>;
+
+            const getRepoNameFromUrl = (url) => {
+                const trimmed = url.trim();
+                if (!trimmed) {
+                    return '';
+                }
+
+                const sanitized = trimmed.split('#')[0].split('?')[0];
+                const patterns = [
+                    /^git@[^:\s]+:([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i,
+                    /^https?:\/\/[^/\s]+\/([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i,
+                    /^git\+ssh:\/\/git@[^/\s]+\/([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i,
+                    /^(?:www\.)?github\.com\/([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i,
+                ];
+
+                for (const pattern of patterns) {
+                    const match = sanitized.match(pattern);
+                    if (match) {
+                        return match[2];
+                    }
+                }
+
+                return '';
+            };
+
+            const updateRepoNameDisplay = () => {
+                const trimmedValue = repoNameInput.value.trim();
+                if (trimmedValue) {
+                    repoNameValue.textContent = trimmedValue;
+                    repoNameValue.classList.remove('placeholder');
+                    if (editRepoNameButton && !isSshAuthError) {
+                        editRepoNameButton.classList.remove('is-hidden');
+                    }
+                    return;
+                }
+
+                repoNameValue.textContent = 'Not set';
+                repoNameValue.classList.add('placeholder');
+                if (editRepoNameButton) {
+                    editRepoNameButton.classList.add('is-hidden');
+                }
+            };
+
+            const showRepoNameReadOnly = () => {
+                repoNameInput.setAttribute('readonly', 'readonly');
+                repoNameInput.classList.add('is-hidden');
+                repoNameDisplay.classList.remove('is-hidden');
+            };
+
+            const showRepoNameEditor = () => {
+                repoNameInput.removeAttribute('readonly');
+                repoNameInput.classList.remove('is-hidden');
+                repoNameDisplay.classList.add('is-hidden');
+                repoNameInput.focus();
+                repoNameInput.select();
+            };
+
+            const clearFormInputs = () => {
+                repoNameInput.value = '';
+                gitRepoURLInput.value = '';
+                repoNameInput.removeAttribute('aria-invalid');
+                updateRepoNameDisplay();
+                showRepoNameReadOnly();
+            };
+
+            window.addEventListener('pageshow', () => {
+                if (shouldResetInputs) {
+                    clearFormInputs();
+                }
+            });
+
+            updateRepoNameDisplay();
+            showRepoNameReadOnly();
+
+            let repoNameEdited = Boolean(repoNameInput.value.trim());
+
+            repoNameInput.addEventListener('input', () => {
+                repoNameEdited = repoNameInput.value.trim().length > 0;
+                if (repoNameInput.value.trim()) {
+                    repoNameInput.removeAttribute('aria-invalid');
+                }
+                updateRepoNameDisplay();
+            });
+
+            if (editRepoNameButton) {
+                editRepoNameButton.addEventListener('click', () => {
+                    repoNameEdited = true;
+                    showRepoNameEditor();
+                });
+            }
+
+            gitRepoURLInput.addEventListener('input', () => {
+                if (repoNameEdited) {
+                    return;
+                }
+
+                const derivedName = getRepoNameFromUrl(gitRepoURLInput.value);
+                if (derivedName) {
+                    repoNameInput.value = derivedName;
+                    repoNameInput.removeAttribute('aria-invalid');
+                } else {
+                    repoNameInput.value = '';
+                }
+                updateRepoNameDisplay();
+            });
+
+            const convertHttpsToSsh = (url) => {
+                const trimmed = url.trim();
+                if (!trimmed) {
+                    return trimmed;
+                }
+
+                const sanitized = trimmed.split('#')[0].split('?')[0];
+                const httpsMatch = sanitized.match(/^https?:\/\/([^/\s]+)\/([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i);
+                const bareMatch = sanitized.match(/^(?:www\.)?([^/\s]+)\/([^/\s]+)\/([^/\s]+?)(\.git)?\/?$/i);
+                const match = httpsMatch || bareMatch;
+                if (!match) {
+                    return trimmed;
+                }
+
+                const host = match[1];
+                const owner = match[2];
+                const repo = match[3];
+                return `git@${host}:${owner}/${repo}.git`;
+            };
+
+            addRepoForm.addEventListener('submit', () => {
+                if (refreshIcon) {
+                    refreshIcon.classList.add('is-spinning');
+                }
+                const convertedUrl = convertHttpsToSsh(gitRepoURLInput.value);
+                if (convertedUrl !== gitRepoURLInput.value.trim()) {
+                    gitRepoURLInput.value = convertedUrl;
+                }
+
+                if (!repoNameInput.value.trim()) {
+                    repoNameInput.setAttribute('aria-invalid', 'true');
+                    showRepoNameEditor();
+                }
+            });
+
+            const setSshStatus = (message, includeLink = false) => {
+                if (!sshKeyStatus) {
+                    return;
+                }
+                if (includeLink) {
+                    const linkMessage = `For GitHub, paste the key here: ${githubKeyLinkHtml}<br>Need help? ${supportLinkHtml}`;
+                    sshKeyStatus.innerHTML = message ? `${message} ${linkMessage}` : linkMessage;
+                } else {
+                    sshKeyStatus.textContent = message;
+                }
+            };
+            const setCopyStatus = (message, status) => {
+                if (!sshCopyStatus) {
+                    return;
+                }
+                sshCopyStatus.textContent = message;
+                sshCopyStatus.classList.remove('is-success', 'is-error');
+                if (status) {
+                    void sshCopyStatus.offsetWidth;
+                }
+                if (status) {
+                    sshCopyStatus.classList.add(status);
+                }
+            };
+
+            const generateSshKey = async () => {
+                if (!sshKeyStatus || !sshPublicKeyField || !copySshKeyButton) {
+                    return;
+                }
+                setCopyStatus('');
+                setSshStatus('Generating SSH key...', true);
+                try {
+                    const response = await fetch('/repositories/generate-ssh-key', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                    });
+                    const payload = await response.json();
+                    if (!response.ok) {
+                        throw new Error(payload.error || 'Unable to generate SSH key.');
+                    }
+                    sshPublicKeyField.value = payload.publicKey || '';
+                    copySshKeyButton.disabled = !sshPublicKeyField.value;
+                    const generatedMessage = payload.addedToAgent
+                        ? 'SSH key generated and added to the agent.'
+                        : '';
+                    setSshStatus(generatedMessage, true);
+                } catch (error) {
+                    setSshStatus(error.message);
+                }
+            };
+
+            if (sshPublicKeyField && sshKeyStatus) {
+                generateSshKey();
+            }
+
+            if (copySshKeyButton) {
+                copySshKeyButton.addEventListener('click', async () => {
+                    if (!sshPublicKeyField.value) {
+                        return;
+                    }
+                    try {
+                        await navigator.clipboard.writeText(sshPublicKeyField.value);
+                        setCopyStatus('SSH key copied to clipboard.', 'is-success');
+                    } catch (error) {
+                        setCopyStatus('Copy failed. Select the key text and copy manually.', 'is-error');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

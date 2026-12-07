@@ -1,0 +1,17 @@
+{
+  "name": "printify-sku-tracker",
+  "version": "1.0.0",
+  "description": "Track Printify SKUs using a SQLite database with a CLI and web UI.",
+  "main": "sku-tracker.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node sku-tracker.js",
+    "test": "node sku-tracker.js list"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
