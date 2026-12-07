@@ -66,6 +66,8 @@ The full source code is available under the MIT License (see [`LICENSE`](LICENSE
   - AlfeCode: [`AlfeCode/scripts/alfecode-screen.sh`](AlfeCode/scripts/alfecode-screen.sh) and [`AlfeCode/scripts/alfecode-screen.service`](AlfeCode/scripts/alfecode-screen.service) (install steps in [`AlfeCode/deploy/debian/README.md`](AlfeCode/deploy/debian/README.md#71-optional-start-alfecode-at-boot-screen-service))
   - Aurora: [`Aurora/scripts/aurora-screen.sh`](Aurora/scripts/aurora-screen.sh)
   - ProjectView: [`ProjectViewStandalone/scripts/projectview-screen.sh`](ProjectViewStandalone/scripts/projectview-screen.sh)
+- **Uptime monitoring webapp**
+  - https://github.com/alfmi-ai/uptime
 
 If you hit gaps or outdated steps, please **open an issue**—tightening the self-host flow is an active effort.
 
